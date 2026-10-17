@@ -5,6 +5,7 @@ import { fetchDashboard } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 
 export default function Dashboard() {
   const { push } = useToast();
@@ -20,9 +21,12 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-12 text-sm text-muted">
-        <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <span>Loading dashboard…</span>
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
+        <MorphingSpinner size="xl" />
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-ink">Loading dashboard...</p>
+          <p className="text-xs text-muted">Retrieving monthly collections & turns</p>
+        </div>
       </div>
     );
   }

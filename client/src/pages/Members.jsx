@@ -5,6 +5,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 
 const emptyForm = { fullName: "", phone: "", memberNumber: "", payoutTurn: "" };
 
@@ -104,7 +105,17 @@ export default function Members() {
       />
     );
   }
-  if (!data) return <p className="text-sm text-muted">Loading members…</p>;
+  if (!data) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
+        <MorphingSpinner size="xl" />
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-ink">Loading members...</p>
+          <p className="text-xs text-muted">Retrieving roster & payout turns</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

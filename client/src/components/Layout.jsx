@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -12,6 +12,7 @@ import {
   Coins,
 } from "lucide-react";
 import { todayLabel } from "../utils/format.js";
+import { MorphingSpinner } from "./MorphingSpinner.jsx";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -33,8 +34,17 @@ const TITLES = {
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const [navigating, setNavigating] = useState(false);
   const location = useLocation();
   const title = TITLES[location.pathname] || "Kameti";
+
+  useEffect(() => {
+    setNavigating(true);
+    const timer = setTimeout(() => {
+      setNavigating(false);
+    }, 380);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
 
   const SidebarContent = () => (
     <>
@@ -156,10 +166,24 @@ export default function Layout() {
           </div>
         </header>
 
-        {/* Page Content with Smooth Transition */}
+        {/* Page Content with Smooth Transition & Loading State */}
         <main className="px-4 py-6 sm:px-6 lg:px-8">
-          <div key={location.pathname} className="mx-auto max-w-6xl page-transition">
-            <Outlet />
+          <div className="mx-auto max-w-6xl">
+            {navigating ? (
+              <div className="flex flex-col items-center justify-center min-h-[55vh] gap-6 animate-fadeIn select-none">
+                <MorphingSpinner size="xl" />
+                <div className="flex flex-col items-center gap-1.5">
+                  <p className="text-base font-bold text-ink tracking-tight flex items-center gap-2">
+                    Loading {title}...
+                  </p>
+                  <p className="text-xs text-muted">Syncing circle records</p>
+                </div>
+              </div>
+            ) : (
+              <div key={location.pathname} className="page-transition">
+                <Outlet />
+              </div>
+            )}
           </div>
         </main>
       </div>
