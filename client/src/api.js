@@ -1,8 +1,13 @@
 import axios from "axios";
 
+const rawBaseUrl = (import.meta.env.VITE_API_URL || "/api").trim().replace(/\/$/, "");
+const baseURL = !rawBaseUrl.endsWith("/api") && rawBaseUrl.startsWith("http")
+  ? `${rawBaseUrl}/api`
+  : rawBaseUrl;
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
-  timeout: 20000,
+  baseURL,
+  timeout: 60000,
 });
 
 api.interceptors.response.use(
