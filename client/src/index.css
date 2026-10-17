@@ -1,0 +1,317 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════
+   CLEAN & ELEGANT DESIGN SYSTEM WITH SMOOTH TRANSITIONS
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Root & Base ── */
+html, body, #root {
+  min-height: 100%;
+  font-family: "Plus Jakarta Sans", "DM Sans", "Segoe UI", system-ui, sans-serif;
+  color: #18212F;
+}
+
+body {
+  background-color: #F8FAF9;
+  /* Subtle, clean ambient radial glow at the top right to give depth without distraction */
+  background-image: 
+    radial-gradient(at 100% 0%, rgba(8, 127, 91, 0.04) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(14, 165, 233, 0.03) 0px, transparent 40%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+input, select, textarea, button {
+  font: inherit;
+}
+
+/* ── Custom Modern Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* ── Table Overflow Container ── */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ══════════════════════════════════════════════
+   SMOOTH TRANSITION UTILITIES & COOL EFFECTS
+   ══════════════════════════════════════════════ */
+@layer components {
+
+  /* ── Page Route Transition ── */
+  .page-transition {
+    animation: pageSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes pageSlideUp {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ── Interactive Card with Smooth Lift & Glow ── */
+  .card-smooth {
+    background: #FFFFFF;
+    border: 1px solid #E5EAE7;
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.22s ease;
+  }
+  .card-smooth:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.03);
+    border-color: #D3E0D8;
+  }
+
+  /* ── Stat Card (Clean with top subtle accent) ── */
+  .stat-card-clean {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #E5EAE7;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
+    overflow: hidden;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .stat-card-clean:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -4px rgba(8, 127, 91, 0.08), 0 4px 12px -2px rgba(16, 24, 40, 0.04);
+    border-color: #BDE4D5;
+  }
+  .stat-card-clean::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #087F5B, #10B981);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .stat-card-clean:hover::before {
+    opacity: 1;
+  }
+
+  /* ── Primary Action Button ── */
+  .btn-primary-clean {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #087F5B 0%, #065F46 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(8, 127, 91, 0.2);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-primary-clean:hover {
+    background: linear-gradient(135deg, #099268 0%, #087F5B 100%);
+    box-shadow: 0 4px 12px rgba(8, 127, 91, 0.3);
+    transform: translateY(-1px);
+    color: #FFFFFF;
+  }
+  .btn-primary-clean:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+  .btn-primary-clean:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ── Secondary Button ── */
+  .btn-secondary-clean {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #FFFFFF;
+    color: #374151;
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid #E5EAE7;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-secondary-clean:hover {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+    color: #111827;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+  .btn-secondary-clean:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ── Danger Button ── */
+  .btn-danger-clean {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid transparent;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-danger-clean:hover {
+    background: #DC2626;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    transform: translateY(-1px);
+  }
+  .btn-danger-clean:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ── Modern Clean Inputs ── */
+  .input-clean {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #E5EAE7;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.875rem;
+    color: #18212F;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.02);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .input-clean:focus {
+    outline: none;
+    border-color: #087F5B;
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.12);
+  }
+  .input-clean::placeholder {
+    color: #9CA3AF;
+  }
+
+  /* ── Clean Table Styling ── */
+  .table-clean {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .table-clean thead th {
+    background: #F8FAF9;
+    color: #64748B;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #E5EAE7;
+  }
+  .table-clean tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #F1F5F3;
+    color: #1E293B;
+    font-size: 0.875rem;
+    transition: background-color 0.15s ease;
+  }
+  .table-clean tbody tr:hover td {
+    background-color: #F6FBF8;
+  }
+  .table-clean tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* ── Progress Bar ── */
+  .progress-track-clean {
+    background: #E5EAE7;
+    border-radius: 9999px;
+    overflow: hidden;
+    height: 0.65rem;
+  }
+  .progress-fill-clean {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #10B981 0%, #087F5B 100%);
+    box-shadow: 0 1px 4px rgba(8, 127, 91, 0.25);
+    transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ── Modal Dialog Popup ── */
+  .modal-dialog-clean {
+    background: #FFFFFF;
+    border: 1px solid #E5EAE7;
+    border-radius: 1.25rem;
+    box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes modalPopIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* ── Pulsing Status Dot Effect ── */
+  .status-dot-pulse {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+  }
+  .status-dot-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    background: inherit;
+    opacity: 0.5;
+    animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @keyframes statusPulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.6); opacity: 0; }
+  }
+}

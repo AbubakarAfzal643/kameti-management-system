@@ -1,0 +1,292 @@
+import { useEffect, useMemo, useState } from "react";
+import { createMember, fetchMembers, removeMember, updateMember } from "../api.js";
+import { formatDate } from "../utils/format.js";
+import StatusBadge from "../components/StatusBadge.jsx";
+import EmptyState from "../components/EmptyState.jsx";
+import Modal, { ConfirmDialog } from "../components/Modal.jsx";
+import { useToast } from "../context/ToastContext.jsx";
+
+const emptyForm = { fullName: "", phone: "", memberNumber: "", payoutTurn: "" };
+
+export default function Members() {
+  const { push } = useToast();
+  const [data, setData] = useState(null);
+  const [search, setSearch] = useState("");
+  const [form, setForm] = useState(emptyForm);
+  const [editing, setEditing] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [error, setError] = useState("");
+  const locked = data?.kametiStatus && data.kametiStatus !== "draft";
+
+  async function load() {
+    const result = await fetchMembers();
+    setData(result);
+  }
+
+  useEffect(() => {
+    load()
+      .then(() => setError(""))
+      .catch((err) => {
+        setError(err.message);
+        push(err.message, "error");
+      });
+  }, [push]);
+
+  const members = useMemo(() => {
+    const list = data?.members || [];
+    const q = search.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (m) => m.fullName.toLowerCase().includes(q) || String(m.memberNumber).includes(q) || m.phone.includes(q)
+    );
+  }, [data, search]);
+
+  function openCreate() {
+    const used = new Set((data?.members || []).map((m) => m.memberNumber));
+    let next = 1;
+    while (used.has(next) && next <= 15) next += 1;
+    setEditing(null);
+    setForm({ ...emptyForm, memberNumber: String(next) });
+    setOpen(true);
+  }
+
+  function openEdit(member) {
+    setEditing(member);
+    setForm({
+      fullName: member.fullName,
+      phone: member.phone || "",
+      memberNumber: String(member.memberNumber),
+      payoutTurn: member.payoutTurn ? String(member.payoutTurn) : "",
+    });
+    setOpen(true);
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      const payload = {
+        fullName: form.fullName,
+        phone: form.phone,
+        memberNumber: Number(form.memberNumber),
+        payoutTurn: form.payoutTurn === "" ? null : Number(form.payoutTurn),
+      };
+      if (editing) {
+        await updateMember(editing.id, payload);
+        push("Member updated");
+      } else {
+        await createMember(payload);
+        push("Member added");
+      }
+      setOpen(false);
+      await load();
+    } catch (err) {
+      push(err.message, "error");
+    }
+  }
+
+  async function confirmDelete() {
+    try {
+      await removeMember(pendingDelete.id);
+      push("Member removed");
+      setPendingDelete(null);
+      await load();
+    } catch (err) {
+      push(err.message, "error");
+    }
+  }
+
+  if (error && !data) {
+    return (
+      <EmptyState
+        title="Members unavailable"
+        body="Start the API and connect MongoDB Atlas, then refresh this page."
+      />
+    );
+  }
+  if (!data) return <p className="text-sm text-muted">Loading members…</p>;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm text-muted">
+            {data.members.length} of {data.memberLimit} members
+            {locked ? " · membership is locked after activation" : ""}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, number, phone"
+            className="input-clean sm:w-64"
+          />
+          <button
+            onClick={openCreate}
+            disabled={locked || data.members.length >= data.memberLimit}
+            className="btn-primary-clean"
+          >
+            Add member
+          </button>
+        </div>
+      </div>
+
+      {members.length === 0 ? (
+        <EmptyState
+          title="No members yet"
+          body="Add participants before activating the Kameti. Member numbers must be unique and cannot exceed the configured limit."
+          action={
+            <button onClick={openCreate} className="btn-primary-clean">
+              Add first member
+            </button>
+          }
+        />
+      ) : (
+        <>
+          <div className="hidden overflow-hidden card-smooth md:block">
+            <div className="table-wrap">
+              <table className="table-clean">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>No.</th>
+                    <th>Turn</th>
+                    <th>Added</th>
+                    <th>Payments</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((m) => (
+                    <tr key={m.id}>
+                      <td className="font-semibold text-ink">{m.fullName}</td>
+                      <td className="text-muted">{m.phone || "—"}</td>
+                      <td className="font-medium text-ink">{m.memberNumber}</td>
+                      <td className="text-muted">{m.payoutTurn || "—"}</td>
+                      <td className="text-muted">{formatDate(m.dateAdded)}</td>
+                      <td className="font-medium text-ink">
+                        {m.stats.paidInstallments}/{m.stats.installments || 0} paid
+                      </td>
+                      <td className="text-right">
+                        <button
+                          onClick={() => openEdit(m)}
+                          className="mr-3 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                        >
+                          Edit
+                        </button>
+                        {!locked ? (
+                          <button
+                            onClick={() => setPendingDelete(m)}
+                            className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="grid gap-3 md:hidden">
+            {members.map((m) => (
+              <article key={m.id} className="rounded-2xl border border-line bg-white p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">{m.fullName}</p>
+                    <p className="text-xs text-muted">
+                      Member {m.memberNumber} · Turn {m.payoutTurn || "unassigned"}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">{m.phone || "No phone"}</p>
+                  </div>
+                  <StatusBadge status={m.status} />
+                </div>
+                <div className="mt-3 flex gap-3 text-sm">
+                  <button onClick={() => openEdit(m)} className="text-primary">
+                    Edit
+                  </button>
+                  {!locked ? (
+                    <button onClick={() => setPendingDelete(m)} className="text-red-600">
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      <Modal open={open} title={editing ? "Edit member" : "Add member"} onClose={() => setOpen(false)}>
+        <form onSubmit={submit} className="space-y-3">
+          <label className="block text-sm font-medium text-ink">
+            Full name
+            <input
+              required
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              className="mt-1 input-clean"
+            />
+          </label>
+          <label className="block text-sm font-medium text-ink">
+            Phone (optional)
+            <input
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="03XXXXXXXXX"
+              className="mt-1 input-clean"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-sm font-medium text-ink">
+              Member number
+              <input
+                required
+                type="number"
+                min="1"
+                max="15"
+                value={form.memberNumber}
+                onChange={(e) => setForm({ ...form, memberNumber: e.target.value })}
+                className="mt-1 input-clean"
+              />
+            </label>
+            <label className="block text-sm font-medium text-ink">
+              Payout turn
+              <input
+                type="number"
+                min="1"
+                max="15"
+                value={form.payoutTurn}
+                onChange={(e) => setForm({ ...form, payoutTurn: e.target.value })}
+                className="mt-1 input-clean"
+                disabled={locked}
+              />
+            </label>
+          </div>
+          <div className="flex justify-end gap-2.5 pt-3">
+            <button type="button" onClick={() => setOpen(false)} className="btn-secondary-clean">
+              Cancel
+            </button>
+            <button className="btn-primary-clean">Save</button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Remove member?"
+        message={
+          pendingDelete
+            ? `${pendingDelete.fullName} will be removed. This is only allowed before the Kameti starts.`
+            : ""
+        }
+        confirmLabel="Remove"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}
