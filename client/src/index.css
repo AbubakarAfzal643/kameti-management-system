@@ -74,24 +74,24 @@ input, select, textarea, button {
   /* ── Interactive Card with Smooth Lift & Glow ── */
   .card-smooth {
     background: #FFFFFF;
-    border: 1.5px solid #1E293B;
+    border: 1px solid #CBD5E1;
     border-radius: 1rem;
-    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
+    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04), 0 1px 2px -1px rgba(16, 24, 40, 0.04);
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 0.22s ease;
   }
   .card-smooth:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.03);
-    border-color: #087F5B;
+    box-shadow: 0 8px 20px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.03);
+    border-color: #94A3B8;
   }
 
   /* ── Stat Card (Clean with top subtle accent) ── */
   .stat-card-clean {
     position: relative;
     background: #FFFFFF;
-    border: 1.5px solid #1E293B;
+    border: 1px solid #CBD5E1;
     border-radius: 1rem;
     padding: 1.25rem;
     box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
@@ -160,23 +160,23 @@ input, select, textarea, button {
     justify-content: center;
     gap: 0.5rem;
     background: #FFFFFF;
-    color: #18212F;
-    font-weight: 600;
+    color: #334155;
+    font-weight: 500;
     font-size: 0.875rem;
     padding: 0.55rem 1rem;
     border-radius: 0.75rem;
-    border: 1.5px solid #1E293B;
+    border: 1px solid #CBD5E1;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-secondary-clean:hover {
-    background: #F1F5F9;
-    border-color: #0F172A;
+    background: #F8FAFC;
+    border-color: #94A3B8;
     color: #0F172A;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   }
   .btn-secondary-clean:active {
     transform: translateY(0) scale(0.98);
@@ -212,7 +212,7 @@ input, select, textarea, button {
   .input-clean {
     width: 100%;
     background: #FFFFFF;
-    border: 1.5px solid #1E293B;
+    border: 1px solid #CBD5E1;
     border-radius: 0.75rem;
     padding: 0.55rem 0.85rem;
     font-size: 0.875rem;
@@ -220,13 +220,16 @@ input, select, textarea, button {
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.02);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .input-clean:hover {
+    border-color: #94A3B8;
+  }
   .input-clean:focus {
     outline: none;
     border-color: #087F5B;
-    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.16);
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.12);
   }
   .input-clean::placeholder {
-    color: #64748B;
+    color: #94A3B8;
   }
 
   /* ── Clean Table Styling ── */
@@ -236,25 +239,25 @@ input, select, textarea, button {
     border-spacing: 0;
   }
   .table-clean thead th {
-    background: #F8FAF9;
-    color: #334155;
+    background: #F8FAFC;
+    color: #475569;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     text-align: left;
     padding: 0.75rem 1rem;
-    border-bottom: 1.5px solid #1E293B;
+    border-bottom: 1px solid #CBD5E1;
   }
   .table-clean tbody td {
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid #CBD5E1;
+    border-bottom: 1px solid #F1F5F9;
     color: #1E293B;
     font-size: 0.875rem;
     transition: background-color 0.15s ease;
   }
   .table-clean tbody tr:hover td {
-    background-color: #F6FBF8;
+    background-color: #F8FAFC;
   }
   .table-clean tbody tr:last-child td {
     border-bottom: none;
@@ -263,7 +266,6 @@ input, select, textarea, button {
   /* ── Progress Bar ── */
   .progress-track-clean {
     background: #E2E8F0;
-    border: 1px solid #94A3B8;
     border-radius: 9999px;
     overflow: hidden;
     height: 0.65rem;
@@ -279,9 +281,9 @@ input, select, textarea, button {
   /* ── Modal Dialog Popup ── */
   .modal-dialog-clean {
     background: #FFFFFF;
-    border: 1.5px solid #1E293B;
+    border: 1px solid #CBD5E1;
     border-radius: 1.25rem;
-    box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.03);
     animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes modalPopIn {

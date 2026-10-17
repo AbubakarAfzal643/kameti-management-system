@@ -17,22 +17,24 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ push }}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-4 z-[80] flex w-[min(92vw,360px)] flex-col gap-2.5">
+      <div className="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] flex w-[min(92vw,420px)] flex-col items-center gap-2.5">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center gap-3 rounded-xl border p-3.5 text-sm shadow-lg transition-all duration-300 animate-slideUp ${
+            className={`pointer-events-auto flex items-center justify-center gap-2.5 rounded-2xl border px-5 py-3 text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 animate-slideUp w-full text-center ${
               toast.type === "error"
-                ? "border-rose-200 bg-white text-rose-800 shadow-rose-500/5"
-                : "border-emerald-200 bg-white text-emerald-900 shadow-emerald-500/5"
+                ? "border-rose-200/90 bg-white/95 text-rose-800 shadow-rose-950/10"
+                : "border-emerald-200/90 bg-white/95 text-emerald-900 shadow-emerald-950/10"
             }`}
           >
-            {toast.type === "error" ? (
-              <AlertCircle size={18} className="text-rose-500 shrink-0" />
-            ) : (
-              <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-            )}
-            <span className="font-medium">{toast.message}</span>
+            <div className="flex items-center justify-center shrink-0">
+              {toast.type === "error" ? (
+                <AlertCircle size={18} className="text-rose-500" />
+              ) : (
+                <CheckCircle2 size={18} className="text-emerald-600" />
+              )}
+            </div>
+            <span className="leading-snug">{toast.message}</span>
           </div>
         ))}
       </div>
