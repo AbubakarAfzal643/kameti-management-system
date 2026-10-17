@@ -153,14 +153,14 @@ export default function Contributions() {
               <table className="table-clean">
                 <thead>
                   <tr>
-                    <th>Member</th>
-                    <th>Month</th>
-                    <th>Due</th>
-                    <th>Paid</th>
-                    <th>Due date</th>
-                    <th>Status</th>
-                    <th>Paid on</th>
-                    <th></th>
+                    <th className="text-left">Member</th>
+                    <th className="text-left">Month</th>
+                    <th className="text-left">Due</th>
+                    <th className="text-left">Paid</th>
+                    <th className="text-left">Due date</th>
+                    <th className="text-left">Status</th>
+                    <th className="text-left">Paid on</th>
+                    <th className="text-right"></th>
                   </tr>
                 </thead>
                 <tbody>

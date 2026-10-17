@@ -10,7 +10,7 @@ export default function Modal({ open, title, children, onClose }) {
 
       {/* Modal dialog box */}
       <div className="modal-dialog-clean relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-7 shadow-2xl">
-        <div className="mb-5 flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-line pb-3">
           <h2 className="text-lg font-bold text-ink tracking-tight">{title}</h2>
           <button
             type="button"

@@ -167,11 +167,11 @@ export default function Dashboard() {
                 <table className="table-clean">
                   <thead>
                     <tr>
-                      <th>Member</th>
-                      <th>No.</th>
-                      <th>Turn</th>
-                      <th>This installment</th>
-                      <th>Status</th>
+                      <th className="text-left">Member</th>
+                      <th className="text-left">No.</th>
+                      <th className="text-left">Turn</th>
+                      <th className="text-left">This installment</th>
+                      <th className="text-left">Status</th>
                     </tr>
                   </thead>
                   <tbody>

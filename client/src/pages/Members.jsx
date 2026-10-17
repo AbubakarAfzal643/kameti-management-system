@@ -160,13 +160,13 @@ export default function Members() {
               <table className="table-clean">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>No.</th>
-                    <th>Turn</th>
-                    <th>Added</th>
-                    <th>Payments</th>
-                    <th></th>
+                    <th className="text-left">Name</th>
+                    <th className="text-left">Phone</th>
+                    <th className="text-left">No.</th>
+                    <th className="text-left">Turn</th>
+                    <th className="text-left">Added</th>
+                    <th className="text-left">Payments</th>
+                    <th className="text-right"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -296,7 +296,7 @@ export default function Members() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-gray-100">
+          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-line">
             <button
               type="button"
               onClick={() => setOpen(false)}

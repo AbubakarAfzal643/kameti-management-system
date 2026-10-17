@@ -74,7 +74,7 @@ input, select, textarea, button {
   /* ── Interactive Card with Smooth Lift & Glow ── */
   .card-smooth {
     background: #FFFFFF;
-    border: 1px solid #E5EAE7;
+    border: 1.5px solid #1E293B;
     border-radius: 1rem;
     box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
     transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
@@ -84,14 +84,14 @@ input, select, textarea, button {
   .card-smooth:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 24px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.03);
-    border-color: #D3E0D8;
+    border-color: #087F5B;
   }
 
   /* ── Stat Card (Clean with top subtle accent) ── */
   .stat-card-clean {
     position: relative;
     background: #FFFFFF;
-    border: 1px solid #E5EAE7;
+    border: 1.5px solid #1E293B;
     border-radius: 1rem;
     padding: 1.25rem;
     box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
@@ -101,7 +101,7 @@ input, select, textarea, button {
   .stat-card-clean:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 28px -4px rgba(8, 127, 91, 0.08), 0 4px 12px -2px rgba(16, 24, 40, 0.04);
-    border-color: #BDE4D5;
+    border-color: #087F5B;
   }
   .stat-card-clean::before {
     content: '';
@@ -160,23 +160,23 @@ input, select, textarea, button {
     justify-content: center;
     gap: 0.5rem;
     background: #FFFFFF;
-    color: #374151;
-    font-weight: 500;
+    color: #18212F;
+    font-weight: 600;
     font-size: 0.875rem;
     padding: 0.55rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid #E5EAE7;
+    border: 1.5px solid #1E293B;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-secondary-clean:hover {
-    background: #F9FAFB;
-    border-color: #D1D5DB;
-    color: #111827;
+    background: #F1F5F9;
+    border-color: #0F172A;
+    color: #0F172A;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
   .btn-secondary-clean:active {
     transform: translateY(0) scale(0.98);
@@ -212,7 +212,7 @@ input, select, textarea, button {
   .input-clean {
     width: 100%;
     background: #FFFFFF;
-    border: 1px solid #E5EAE7;
+    border: 1.5px solid #1E293B;
     border-radius: 0.75rem;
     padding: 0.55rem 0.85rem;
     font-size: 0.875rem;
@@ -223,10 +223,10 @@ input, select, textarea, button {
   .input-clean:focus {
     outline: none;
     border-color: #087F5B;
-    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.12);
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.16);
   }
   .input-clean::placeholder {
-    color: #9CA3AF;
+    color: #64748B;
   }
 
   /* ── Clean Table Styling ── */
@@ -237,17 +237,18 @@ input, select, textarea, button {
   }
   .table-clean thead th {
     background: #F8FAF9;
-    color: #64748B;
+    color: #334155;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+    text-align: left;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #E5EAE7;
+    border-bottom: 1.5px solid #1E293B;
   }
   .table-clean tbody td {
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid #F1F5F3;
+    border-bottom: 1px solid #CBD5E1;
     color: #1E293B;
     font-size: 0.875rem;
     transition: background-color 0.15s ease;
@@ -261,7 +262,8 @@ input, select, textarea, button {
 
   /* ── Progress Bar ── */
   .progress-track-clean {
-    background: #E5EAE7;
+    background: #E2E8F0;
+    border: 1px solid #94A3B8;
     border-radius: 9999px;
     overflow: hidden;
     height: 0.65rem;
@@ -277,7 +279,7 @@ input, select, textarea, button {
   /* ── Modal Dialog Popup ── */
   .modal-dialog-clean {
     background: #FFFFFF;
-    border: 1px solid #E5EAE7;
+    border: 1.5px solid #1E293B;
     border-radius: 1.25rem;
     box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.04);
     animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;

@@ -72,13 +72,13 @@ export default function History() {
               <table className="table-clean">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Member</th>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Related</th>
-                    <th>Status</th>
-                    <th>Reference</th>
+                    <th className="text-left">Date</th>
+                    <th className="text-left">Member</th>
+                    <th className="text-left">Type</th>
+                    <th className="text-left">Amount</th>
+                    <th className="text-left">Related</th>
+                    <th className="text-left">Status</th>
+                    <th className="text-left">Reference</th>
                   </tr>
                 </thead>
                 <tbody>
