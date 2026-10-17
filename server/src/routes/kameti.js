@@ -163,4 +163,31 @@ router.post("/generate-schedules", async (_req, res, next) => {
   }
 });
 
+router.post("/reset", async (_req, res, next) => {
+  try {
+    const kameti = await getOrCreateKameti();
+    const { Contribution } = await import("../models/Contribution.js");
+    const { Payout } = await import("../models/Payout.js");
+    const { AuditLog } = await import("../models/AuditLog.js");
+
+    await Promise.all([
+      Member.deleteMany({ kametiId: kameti._id }),
+      Contribution.deleteMany({ kametiId: kameti._id }),
+      Payout.deleteMany({ kametiId: kameti._id }),
+      AuditLog.deleteMany({ kametiId: kameti._id }),
+    ]);
+
+    kameti.status = "draft";
+    kameti.name = "My Kameti Circle";
+    kameti.description = "";
+    kameti.randomDrawCompleted = false;
+    kameti.activatedAt = null;
+    await kameti.save();
+
+    res.json({ message: "Kameti has been reset. All members, contributions, and payouts were cleared." });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
