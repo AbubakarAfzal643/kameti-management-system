@@ -220,29 +220,39 @@ export default function Members() {
         </>
       )}
 
-      <Modal open={open} title={editing ? "Edit member" : "Add member"} onClose={() => setOpen(false)}>
-        <form onSubmit={submit} className="space-y-3">
-          <label className="block text-sm font-medium text-ink">
-            Full name
+      <Modal open={open} title={editing ? "Edit member" : "Add new member"} onClose={() => setOpen(false)}>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-ink">
+              Full name <span className="text-rose-500">*</span>
+            </label>
             <input
               required
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              className="mt-1 input-clean"
+              placeholder="e.g. Muhammad Ali"
+              className="mt-1.5 input-clean"
+              autoFocus
             />
-          </label>
-          <label className="block text-sm font-medium text-ink">
-            Phone (optional)
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-ink">
+              Phone number <span className="text-xs font-normal text-muted">(optional)</span>
+            </label>
             <input
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="03XXXXXXXXX"
-              className="mt-1 input-clean"
+              className="mt-1.5 input-clean"
             />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-sm font-medium text-ink">
-              Member number
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-semibold text-ink">
+                Member number <span className="text-rose-500">*</span>
+              </label>
               <input
                 required
                 type="number"
@@ -250,27 +260,45 @@ export default function Members() {
                 max="15"
                 value={form.memberNumber}
                 onChange={(e) => setForm({ ...form, memberNumber: e.target.value })}
-                className="mt-1 input-clean"
+                className="mt-1.5 input-clean"
               />
-            </label>
-            <label className="block text-sm font-medium text-ink">
-              Payout turn
+              <p className="mt-1 text-[11px] text-muted">Unique number (1 to {data?.memberLimit || 15})</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-ink">
+                Payout turn <span className="text-xs font-normal text-muted">(optional)</span>
+              </label>
               <input
                 type="number"
                 min="1"
                 max="15"
                 value={form.payoutTurn}
                 onChange={(e) => setForm({ ...form, payoutTurn: e.target.value })}
-                className="mt-1 input-clean"
+                className="mt-1.5 input-clean disabled:bg-gray-100 disabled:cursor-not-allowed"
                 disabled={locked}
+                placeholder={locked ? "Locked" : "Turn 1-15"}
               />
-            </label>
+              <p className="mt-1 text-[11px] text-muted">
+                {locked ? "Locked after activation" : "Can also use random draw"}
+              </p>
+            </div>
           </div>
-          <div className="flex justify-end gap-2.5 pt-3">
-            <button type="button" onClick={() => setOpen(false)} className="btn-secondary-clean">
+
+          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="btn-secondary-clean w-full sm:w-auto"
+            >
               Cancel
             </button>
-            <button className="btn-primary-clean">Save</button>
+            <button
+              type="submit"
+              className="btn-primary-clean w-full sm:w-auto"
+            >
+              {editing ? "Save changes" : "Add member"}
+            </button>
           </div>
         </form>
       </Modal>

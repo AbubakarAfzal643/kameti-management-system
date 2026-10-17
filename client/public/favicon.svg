@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="60%" stop-color="#087F5B" />
+      <stop offset="100%" stop-color="#065F46" />
+    </linearGradient>
+    <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#D1FAE5" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Rounded App Tile -->
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+
+  <!-- Inner subtle border -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
+
+  <!-- Coins / Kameti Emblem -->
+  <g filter="url(#shadow)">
+    <!-- Back Coin -->
+    <ellipse cx="38" cy="27" rx="13" ry="8" fill="#34D399" opacity="0.6" />
+    <path d="M 25 27 C 25 31.4, 38 34, 51 30 L 51 34 C 51 38.4, 38 41, 25 37 Z" fill="#059669" opacity="0.6" />
+    
+    <!-- Front Main Coin -->
+    <ellipse cx="28" cy="35" rx="14" ry="9" fill="url(#coinGrad)" />
+    <!-- Coin Thickness / Edge -->
+    <path d="M 14 35 C 14 40, 28 44, 42 39.5 L 42 44.5 C 42 49, 28 51, 14 46 Z" fill="#A7F3D0" />
+    <!-- Inner Rim -->
+    <ellipse cx="28" cy="35" rx="11" ry="6.5" fill="none" stroke="#087F5B" stroke-width="1.8" opacity="0.6" />
+    <!-- Center Currency Symbol (K for Kameti / Rupee) -->
+    <text x="28" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="900" fill="#087F5B" text-anchor="middle" dominant-baseline="middle">Rs</text>
+  </g>
+</svg>

@@ -1,16 +1,21 @@
+import { createPortal } from "react-dom";
+
 export default function Modal({ open, title, children, onClose }) {
   if (!open) return null;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center bg-black/40 backdrop-blur-[2px] transition-opacity duration-200"
-    >
-      <button className="absolute inset-0" onClick={onClose} aria-label="Close dialog" />
-      <div className="modal-dialog-clean relative max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
-        <div className="mb-5 flex items-start justify-between gap-3">
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-sm transition-opacity duration-200 animate-fadeIn">
+      {/* Click outside backdrop to close */}
+      <div className="fixed inset-0 -z-10" onClick={onClose} aria-label="Close dialog" />
+
+      {/* Modal dialog box */}
+      <div className="modal-dialog-clean relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-7 shadow-2xl">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
           <h2 className="text-lg font-bold text-ink tracking-tight">{title}</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:border-gray-300 hover:bg-gray-50 hover:text-ink transition-all duration-150"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:border-gray-300 hover:bg-gray-100 hover:text-ink transition-all duration-150"
             aria-label="Close"
           >
             ✕
@@ -18,7 +23,8 @@ export default function Modal({ open, title, children, onClose }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
