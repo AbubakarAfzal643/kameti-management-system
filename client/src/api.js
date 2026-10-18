@@ -10,14 +10,42 @@ const api = axios.create({
   timeout: 60000,
 });
 
+// Attach JWT token to all outgoing API requests
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("kameti_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Intercept responses for global error and auth session expiry handling
 api.interceptors.response.use(
   (res) => res,
   (err) => {
+    if (err.response?.status === 401) {
+      localStorage.removeItem("kameti_token");
+      localStorage.removeItem("kameti_role");
+    }
     const message = err.response?.data?.message || err.message || "Request failed";
     return Promise.reject(new Error(message));
   }
 );
 
+// Auth & Public endpoints
+export const loginWithCode = (code) =>
+  api.post("/auth/login", { code }).then((r) => r.data);
+
+export const fetchCurrentUser = () =>
+  api.get("/auth/me").then((r) => r.data);
+
+export const fetchPublicSummary = () =>
+  api.get("/public/summary").then((r) => r.data);
+
+// Existing Protected Endpoints
 export const fetchDashboard = () => api.get("/dashboard").then((r) => r.data);
 export const fetchKameti = () => api.get("/kameti").then((r) => r.data);
 export const saveKameti = (payload) => api.put("/kameti", payload).then((r) => r.data);
@@ -47,7 +75,9 @@ export const fetchHistory = (params) => api.get("/history", { params }).then((r)
 
 export function exportHistoryUrl() {
   const base = import.meta.env.VITE_API_URL || "/api";
-  return `${base}/history/export.csv`;
+  const token = localStorage.getItem("kameti_token") || "";
+  const tokenParam = token ? `?token=${encodeURIComponent(token)}` : "";
+  return `${base}/history/export.csv${tokenParam}`;
 }
 
 export default api;

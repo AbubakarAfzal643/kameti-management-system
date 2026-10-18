@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -10,62 +10,118 @@ import {
   Menu,
   X,
   Coins,
+  LogOut,
+  Shield,
+  User,
+  Globe,
 } from "lucide-react";
 import { todayLabel } from "../utils/format.js";
 import { MorphingSpinner } from "./MorphingSpinner.jsx";
-
-const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/members", label: "Members", icon: Users },
-  { to: "/contributions", label: "Contributions", icon: Wallet },
-  { to: "/payouts", label: "Payout Schedule", icon: CalendarCheck },
-  { to: "/history", label: "History", icon: History },
-  { to: "/settings", label: "Settings", icon: Settings },
-];
+import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const TITLES = {
-  "/": "Dashboard",
-  "/members": "Members",
-  "/contributions": "Contributions",
-  "/payouts": "Payout Schedule",
-  "/history": "History",
-  "/settings": "Settings",
+  "/admin/dashboard": "Admin Dashboard",
+  "/admin/members": "Member Management",
+  "/admin/contributions": "Contribution Ledger",
+  "/admin/payouts": "Payout Schedule & Draws",
+  "/admin/history": "Audit History & Logs",
+  "/admin/settings": "Circle Configuration",
+
+  "/member/dashboard": "Member Dashboard",
+  "/member/members": "Circle Members",
+  "/member/contributions": "Contribution Records",
+  "/member/payouts": "Payout Schedule",
+  "/member/history": "Payment History",
 };
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const [navigating, setNavigating] = useState(false);
   const location = useLocation();
-  const title = TITLES[location.pathname] || "Kameti";
+  const navigate = useNavigate();
+  const { role, isAdmin, logout } = useAuth();
+  const { push } = useToast();
+
+  const title = TITLES[location.pathname] || (isAdmin ? "Admin Portal" : "Member Portal");
 
   useEffect(() => {
     setNavigating(true);
     const timer = setTimeout(() => {
       setNavigating(false);
-    }, 380);
+    }, 320);
     return () => clearTimeout(timer);
   }, [location.pathname]);
+
+  const navItems = isAdmin
+    ? [
+        { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { to: "/admin/members", label: "Members", icon: Users },
+        { to: "/admin/contributions", label: "Contributions", icon: Wallet },
+        { to: "/admin/payouts", label: "Payout Schedule", icon: CalendarCheck },
+        { to: "/admin/history", label: "History", icon: History },
+        { to: "/admin/settings", label: "Settings", icon: Settings },
+      ]
+    : [
+        { to: "/member/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { to: "/member/members", label: "Members", icon: Users },
+        { to: "/member/contributions", label: "Contributions", icon: Wallet },
+        { to: "/member/payouts", label: "Payout Schedule", icon: CalendarCheck },
+        { to: "/member/history", label: "History", icon: History },
+      ];
+
+  function handleLogout() {
+    logout();
+    push("Logged out successfully", "info");
+    navigate("/login", { replace: true });
+  }
 
   const SidebarContent = () => (
     <>
       {/* Brand & Logo */}
-      <div className="mb-7 flex items-center gap-3 px-1">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-[#087F5B] text-white shadow-md shadow-emerald-600/20">
-          <Coins size={20} strokeWidth={2} />
+      <div className="mb-7 flex items-center justify-between px-1">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-[#087F5B] text-white shadow-md shadow-emerald-600/20">
+            <Coins size={20} strokeWidth={2} />
+          </div>
+          <div>
+            <p className="text-base font-bold tracking-tight text-ink">Kameti</p>
+            <p className="text-[11px] font-medium text-muted">
+              {isAdmin ? "Admin Portal" : "Member Portal"}
+            </p>
+          </div>
+        </Link>
+      </div>
+
+      {/* Role Indicator Banner in Sidebar */}
+      <div
+        className={`mb-5 flex items-center gap-2 rounded-xl p-2.5 text-xs font-semibold ${
+          isAdmin
+            ? "border border-emerald-200/80 bg-emerald-50 text-emerald-800"
+            : "border border-blue-200/80 bg-blue-50 text-blue-800"
+        }`}
+      >
+        <div
+          className={`flex h-6 w-6 items-center justify-center rounded-lg ${
+            isAdmin ? "bg-emerald-600 text-white" : "bg-blue-600 text-white"
+          }`}
+        >
+          {isAdmin ? <Shield size={13} /> : <User size={13} />}
         </div>
-        <div>
-          <p className="text-base font-bold tracking-tight text-ink">Kameti</p>
-          <p className="text-[11px] font-medium text-muted">Circle Manager</p>
+        <div className="min-w-0">
+          <p className="font-bold leading-tight">{isAdmin ? "Admin Access" : "Member Access"}</p>
+          <p className="text-[10px] font-normal opacity-85">
+            {isAdmin ? "Full Read & Edit Rights" : "Secure Read-Only Access"}
+          </p>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex flex-col gap-1.5">
-        {NAV.map(({ to, label, icon: Icon }) => (
+        {navItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
-            end={to === "/"}
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
@@ -91,11 +147,22 @@ export default function Layout() {
         ))}
       </nav>
 
-      {/* Footer hint */}
-      <div className="mt-auto border-t border-line pt-4 px-1">
-        <p className="text-[11px] text-muted">
-          Internal trusted group. Single Kameti circle.
-        </p>
+      {/* Sidebar Footer with Logout & Landing Link */}
+      <div className="mt-auto border-t border-line pt-4 px-1 flex flex-col gap-2">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted hover:bg-gray-100 hover:text-ink transition-colors"
+        >
+          <Globe size={15} />
+          <span>Public Landing Page</span>
+        </Link>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors w-full text-left"
+        >
+          <LogOut size={15} />
+          <span>Logout</span>
+        </button>
       </div>
     </>
   );
@@ -156,12 +223,27 @@ export default function Layout() {
               </div>
             </div>
 
-            {/* Header Right Status Pill */}
-            <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3 py-1 text-xs font-semibold text-emerald-800">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 status-dot-pulse" />
-                Live Circle
+            {/* Header Right Items: Role Pill & Logout */}
+            <div className="flex items-center gap-2.5">
+              <div
+                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  isAdmin
+                    ? "border border-emerald-200/80 bg-emerald-50 text-emerald-800"
+                    : "border border-blue-200/80 bg-blue-50 text-blue-800"
+                }`}
+              >
+                {isAdmin ? <Shield size={12} /> : <User size={12} />}
+                <span>{isAdmin ? "Admin" : "Member"}</span>
               </div>
+
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors shadow-2xs"
+                title="Logout"
+              >
+                <LogOut size={14} />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
             </div>
           </div>
         </header>

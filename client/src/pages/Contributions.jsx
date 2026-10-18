@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { User } from "lucide-react";
 import { correctContribution, fetchContributions, fetchMembers, payContribution } from "../api.js";
 import { formatDate, todayISO } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Contributions() {
   const { push } = useToast();
+  const { isAdmin } = useAuth();
   const [rows, setRows] = useState([]);
   const [members, setMembers] = useState([]);
   const [filters, setFilters] = useState({ memberId: "", installmentNumber: "", status: "", search: "" });
@@ -86,6 +89,15 @@ export default function Contributions() {
 
   return (
     <div className="space-y-5">
+      {!isAdmin && (
+        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
+          <User size={15} className="text-blue-600 shrink-0" />
+          <span>
+            <strong>Contribution Register (Read-Only):</strong> Verified records of member installments and payment receipts. Contact circle Admin to record or correct a payment.
+          </span>
+        </div>
+      )}
+
       <div className="grid gap-2 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <select
           value={filters.memberId}
@@ -127,7 +139,8 @@ export default function Contributions() {
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           placeholder="Search name or reference"
           className="input-clean"
-        />
+        >
+        </input>
         <button
           onClick={() => load().catch((err) => push(err.message, "error"))}
           className="btn-secondary-clean"
@@ -160,7 +173,7 @@ export default function Contributions() {
                     <th className="text-left">Due date</th>
                     <th className="text-left">Status</th>
                     <th className="text-left">Paid on</th>
-                    <th className="text-right"></th>
+                    {isAdmin && <th className="text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -175,24 +188,26 @@ export default function Contributions() {
                         <StatusBadge status={row.status} />
                       </td>
                       <td className="text-muted">{formatDate(row.paymentDate)}</td>
-                      <td className="text-right">
-                        {row.status !== "paid" ? (
-                          <button
-                            onClick={() => openPay(row)}
-                            className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
-                          >
-                            Record
-                          </button>
-                        ) : null}
-                        {row.amountPaidPaisa > 0 ? (
-                          <button
-                            onClick={() => openCorrect(row)}
-                            className="ml-3 text-xs font-medium text-muted hover:text-ink transition-colors"
-                          >
-                            Correct
-                          </button>
-                        ) : null}
-                      </td>
+                      {isAdmin && (
+                        <td className="text-right">
+                          {row.status !== "paid" ? (
+                            <button
+                              onClick={() => openPay(row)}
+                              className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                            >
+                              Record
+                            </button>
+                          ) : null}
+                          {row.amountPaidPaisa > 0 ? (
+                            <button
+                              onClick={() => openCorrect(row)}
+                              className="ml-3 text-xs font-medium text-muted hover:text-ink transition-colors"
+                            >
+                              Correct
+                            </button>
+                          ) : null}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -214,18 +229,20 @@ export default function Contributions() {
                 <p className="mt-3 text-sm">
                   {row.amountPaidLabel} of {row.amountDueLabel}
                 </p>
-                <div className="mt-3 flex gap-3">
-                  {row.status !== "paid" ? (
-                    <button onClick={() => openPay(row)} className="text-sm text-primary">
-                      Record payment
-                    </button>
-                  ) : null}
-                  {row.amountPaidPaisa > 0 ? (
-                    <button onClick={() => openCorrect(row)} className="text-sm text-muted">
-                      Correct payment
-                    </button>
-                  ) : null}
-                </div>
+                {isAdmin && (
+                  <div className="mt-3 flex gap-3">
+                    {row.status !== "paid" ? (
+                      <button onClick={() => openPay(row)} className="text-sm text-primary font-medium">
+                        Record payment
+                      </button>
+                    ) : null}
+                    {row.amountPaidPaisa > 0 ? (
+                      <button onClick={() => openCorrect(row)} className="text-sm text-muted font-medium">
+                        Correct payment
+                      </button>
+                    ) : null}
+                  </div>
+                )}
               </article>
             ))}
           </div>

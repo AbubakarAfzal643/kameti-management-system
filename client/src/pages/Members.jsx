@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
+import { User, Shield } from "lucide-react";
 import { createMember, fetchMembers, removeMember, updateMember } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 
 const emptyForm = { fullName: "", phone: "", memberNumber: "", payoutTurn: "" };
 
 export default function Members() {
   const { push } = useToast();
+  const { isAdmin } = useAuth();
   const [data, setData] = useState(null);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(emptyForm);
@@ -119,6 +122,15 @@ export default function Members() {
 
   return (
     <div className="space-y-5">
+      {!isAdmin && (
+        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
+          <User size={15} className="text-blue-600 shrink-0" />
+          <span>
+            <strong>Member Directory:</strong> View-only participant list and turn order. Contact circle Admin to register new participants or change details.
+          </span>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-muted">
@@ -133,24 +145,32 @@ export default function Members() {
             placeholder="Search name, number, phone"
             className="input-clean sm:w-64"
           />
-          <button
-            onClick={openCreate}
-            disabled={locked || data.members.length >= data.memberLimit}
-            className="btn-primary-clean"
-          >
-            Add member
-          </button>
+          {isAdmin && (
+            <button
+              onClick={openCreate}
+              disabled={locked || data.members.length >= data.memberLimit}
+              className="btn-primary-clean"
+            >
+              Add member
+            </button>
+          )}
         </div>
       </div>
 
       {members.length === 0 ? (
         <EmptyState
           title="No members yet"
-          body="Add participants before activating the Kameti. Member numbers must be unique and cannot exceed the configured limit."
+          body={
+            isAdmin
+              ? "Add participants before activating the Kameti. Member numbers must be unique and cannot exceed the configured limit."
+              : "No members have been added to this circle yet."
+          }
           action={
-            <button onClick={openCreate} className="btn-primary-clean">
-              Add first member
-            </button>
+            isAdmin ? (
+              <button onClick={openCreate} className="btn-primary-clean">
+                Add first member
+              </button>
+            ) : null
           }
         />
       ) : (
@@ -166,7 +186,7 @@ export default function Members() {
                     <th className="text-left">Turn</th>
                     <th className="text-left">Added</th>
                     <th className="text-left">Payments</th>
-                    <th className="text-right"></th>
+                    {isAdmin && <th className="text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -175,27 +195,29 @@ export default function Members() {
                       <td className="font-semibold text-ink">{m.fullName}</td>
                       <td className="text-muted">{m.phone || "—"}</td>
                       <td className="font-medium text-ink">{m.memberNumber}</td>
-                      <td className="text-muted">{m.payoutTurn || "—"}</td>
+                      <td className="text-muted">{m.payoutTurn ? `Turn ${m.payoutTurn}` : "—"}</td>
                       <td className="text-muted">{formatDate(m.dateAdded)}</td>
                       <td className="font-medium text-ink">
                         {m.stats.paidInstallments}/{m.stats.installments || 0} paid
                       </td>
-                      <td className="text-right">
-                        <button
-                          onClick={() => openEdit(m)}
-                          className="mr-3 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
-                        >
-                          Edit
-                        </button>
-                        {!locked ? (
+                      {isAdmin && (
+                        <td className="text-right">
                           <button
-                            onClick={() => setPendingDelete(m)}
-                            className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
+                            onClick={() => openEdit(m)}
+                            className="mr-3 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
                           >
-                            Remove
+                            Edit
                           </button>
-                        ) : null}
-                      </td>
+                          {!locked ? (
+                            <button
+                              onClick={() => setPendingDelete(m)}
+                              className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
+                            >
+                              Remove
+                            </button>
+                          ) : null}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -215,16 +237,18 @@ export default function Members() {
                   </div>
                   <StatusBadge status={m.status} />
                 </div>
-                <div className="mt-3 flex gap-3 text-sm">
-                  <button onClick={() => openEdit(m)} className="text-primary">
-                    Edit
-                  </button>
-                  {!locked ? (
-                    <button onClick={() => setPendingDelete(m)} className="text-red-600">
-                      Remove
+                {isAdmin && (
+                  <div className="mt-3 flex gap-3 text-sm">
+                    <button onClick={() => openEdit(m)} className="text-primary font-medium">
+                      Edit
                     </button>
-                  ) : null}
-                </div>
+                    {!locked ? (
+                      <button onClick={() => setPendingDelete(m)} className="text-red-600 font-medium">
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                )}
               </article>
             ))}
           </div>

@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight } from "lucide-react";
+import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight, Shield, User } from "lucide-react";
 import { fetchDashboard } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 
 export default function Dashboard() {
   const { push } = useToast();
+  const { isAdmin } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const base = isAdmin ? "/admin" : "/member";
 
   useEffect(() => {
     fetchDashboard()
@@ -64,17 +67,42 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Link to="/members" className="btn-primary-clean">
-            Add members
-          </Link>
-          <Link to="/contributions" className="btn-secondary-clean">
-            Record contribution
-          </Link>
-          <Link to="/payouts" className="btn-secondary-clean">
-            View payouts
-          </Link>
+          {isAdmin ? (
+            <>
+              <Link to={`${base}/members`} className="btn-primary-clean">
+                Add members
+              </Link>
+              <Link to={`${base}/contributions`} className="btn-secondary-clean">
+                Record contribution
+              </Link>
+              <Link to={`${base}/payouts`} className="btn-secondary-clean">
+                View payouts
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to={`${base}/members`} className="btn-secondary-clean">
+                View members
+              </Link>
+              <Link to={`${base}/contributions`} className="btn-secondary-clean">
+                View contributions
+              </Link>
+              <Link to={`${base}/payouts`} className="btn-secondary-clean">
+                View payouts
+              </Link>
+            </>
+          )}
         </div>
       </div>
+
+      {!isAdmin && (
+        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
+          <User size={15} className="text-blue-600 shrink-0" />
+          <span>
+            <strong>Member Mode:</strong> You have real-time visibility into all circle contributions, participant turns, and verified balances.
+          </span>
+        </div>
+      )}
 
       {/* Stat cards grid */}
       <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
@@ -145,8 +173,8 @@ export default function Dashboard() {
           <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
             Member payment status
           </h2>
-          <Link to="/members" className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
-            Manage members <ArrowUpRight size={14} />
+          <Link to={`${base}/members`} className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
+            {isAdmin ? "Manage members" : "View all members"} <ArrowUpRight size={14} />
           </Link>
         </div>
 
@@ -154,11 +182,15 @@ export default function Dashboard() {
           <div className="rounded-xl border border-dashed border-line p-8 text-center bg-gray-50/50">
             <p className="font-semibold text-ink">No members yet</p>
             <p className="mt-1 text-sm text-muted">
-              Add 10–15 participants, assign payout turns, then activate the Kameti from Settings.
+              {isAdmin
+                ? "Add 10–15 participants, assign payout turns, then activate the Kameti from Settings."
+                : "The circle administrator has not added participants yet."}
             </p>
-            <Link to="/members" className="btn-primary-clean mt-4">
-              Go to members
-            </Link>
+            {isAdmin && (
+              <Link to={`${base}/members`} className="btn-primary-clean mt-4">
+                Go to members
+              </Link>
+            )}
           </div>
         ) : (
           <>
@@ -216,7 +248,7 @@ export default function Dashboard() {
           <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
             Payout schedule preview
           </h2>
-          <Link to="/payouts" className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
+          <Link to={`${base}/payouts`} className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
             Open full schedule <ArrowUpRight size={14} />
           </Link>
         </div>

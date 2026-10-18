@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/auth.js";
 import { Contribution } from "../models/Contribution.js";
 import { Payout } from "../models/Payout.js";
 import { Member } from "../models/Member.js";
@@ -46,7 +47,7 @@ async function buildHistory(kametiId) {
   return [...contribRows, ...payoutRows].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
-router.get("/", async (req, res, next) => {
+router.get("/", requireAuth, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     let items = await buildHistory(kameti._id);
@@ -66,7 +67,7 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.get("/export.csv", async (_req, res, next) => {
+router.get("/export.csv", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const items = await buildHistory(kameti._id);

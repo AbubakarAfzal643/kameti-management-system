@@ -8,6 +8,8 @@ import contributionRoutes from "./routes/contributions.js";
 import payoutRoutes from "./routes/payouts.js";
 import historyRoutes from "./routes/history.js";
 import dashboardRoutes from "./routes/dashboard.js";
+import authRoutes from "./routes/auth.js";
+import publicRoutes from "./routes/public.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -40,6 +42,8 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "kameti-api" });
 });
 
+app.use("/api/auth", authRoutes);
+app.use("/api/public", publicRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/kameti", kametiRoutes);
 app.use("/api/members", memberRoutes);

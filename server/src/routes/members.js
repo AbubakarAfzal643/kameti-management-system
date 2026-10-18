@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { Member } from "../models/Member.js";
 import { Contribution } from "../models/Contribution.js";
 import { Payout } from "../models/Payout.js";
@@ -22,7 +23,7 @@ function shuffle(list) {
   return copy;
 }
 
-router.get("/", async (_req, res, next) => {
+router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const members = await Member.find({ kametiId: kameti._id, status: "active" }).sort({ memberNumber: 1 });
@@ -38,7 +39,7 @@ router.get("/", async (_req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
+router.post("/", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const fullName = String(req.body.fullName || "").trim();
@@ -77,7 +78,7 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const member = await Member.findOne({ _id: req.params.id, kametiId: kameti._id, status: "active" });
@@ -129,7 +130,7 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     if (kameti.status !== "draft") {
@@ -147,7 +148,7 @@ router.delete("/:id", async (req, res, next) => {
   }
 });
 
-router.post("/payout-order", async (req, res, next) => {
+router.post("/payout-order", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     if (kameti.status !== "draft") {
@@ -175,7 +176,7 @@ router.post("/payout-order", async (req, res, next) => {
   }
 });
 
-router.post("/random-draw", async (req, res, next) => {
+router.post("/random-draw", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     if (kameti.status !== "draft") {
@@ -209,7 +210,7 @@ router.post("/random-draw", async (req, res, next) => {
   }
 });
 
-router.post("/clear-payout-order", async (_req, res, next) => {
+router.post("/clear-payout-order", requireAdmin, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     if (kameti.status !== "draft") {

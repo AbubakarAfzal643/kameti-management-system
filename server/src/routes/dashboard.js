@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/auth.js";
 import { Member } from "../models/Member.js";
 import { Contribution } from "../models/Contribution.js";
 import { Payout } from "../models/Payout.js";
@@ -17,7 +18,7 @@ import {
 
 const router = Router();
 
-router.get("/", async (_req, res, next) => {
+router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     await refreshContributionStatuses(kameti._id);

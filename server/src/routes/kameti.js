@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { Member } from "../models/Member.js";
 import { httpError } from "../middleware/errorHandler.js";
 import { rupeesToPaisa } from "../utils/money.js";
@@ -60,7 +61,7 @@ function validateSettings(body, { partial = false } = {}) {
   return errors;
 }
 
-router.get("/", async (_req, res, next) => {
+router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const actualMemberCount = await Member.countDocuments({ kametiId: kameti._id, status: "active" });
@@ -72,7 +73,7 @@ router.get("/", async (_req, res, next) => {
   }
 });
 
-router.put("/", async (req, res, next) => {
+router.put("/", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const errors = validateSettings(req.body);
@@ -125,7 +126,7 @@ router.put("/", async (req, res, next) => {
   }
 });
 
-router.post("/activate", async (_req, res, next) => {
+router.post("/activate", requireAdmin, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     if (kameti.status === "active") {
@@ -152,7 +153,7 @@ router.post("/activate", async (_req, res, next) => {
   }
 });
 
-router.post("/generate-schedules", async (_req, res, next) => {
+router.post("/generate-schedules", requireAdmin, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const result = await generateSchedules(kameti);
@@ -163,7 +164,7 @@ router.post("/generate-schedules", async (_req, res, next) => {
   }
 });
 
-router.post("/reset", async (_req, res, next) => {
+router.post("/reset", requireAdmin, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const { Contribution } = await import("../models/Contribution.js");

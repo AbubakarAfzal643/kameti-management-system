@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { User } from "lucide-react";
 import {
   clearPayoutOrder,
   completePayout,
@@ -12,9 +13,11 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Payouts() {
   const { push } = useToast();
+  const { isAdmin } = useAuth();
   const [data, setData] = useState(null);
   const [members, setMembers] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -84,12 +87,21 @@ export default function Payouts() {
 
   return (
     <div className="space-y-5">
+      {!isAdmin && (
+        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
+          <User size={15} className="text-blue-600 shrink-0" />
+          <span>
+            <strong>Payout Schedule (Read-Only):</strong> Payout turns and scheduled disbursement dates. Contact circle Admin for turn inquiries.
+          </span>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">
         Expected gross payout is monthly contribution × number of eligible members. Completing a payout only updates
         this register; it does not send a bank transfer.
       </div>
 
-      {draft ? (
+      {isAdmin && draft ? (
         <div className="flex flex-wrap gap-2.5">
           <button
             onClick={() => setConfirm({ type: "draw" })}
@@ -135,30 +147,32 @@ export default function Payouts() {
                 </div>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={p.status} />
-                  {p.status === "scheduled" ? (
-                    <button
-                      onClick={() => {
-                        setSelected(p);
-                        setForm({ actualPayoutDate: todayISO(), transactionRef: "", notes: "" });
-                      }}
-                      className="btn-primary-clean py-1.5 px-3 text-xs"
-                    >
-                      Mark completed
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() =>
-                        correctPayout(p.id, { status: "scheduled" })
-                          .then(() => {
-                            push("Payout returned to scheduled");
-                            return load();
-                          })
-                          .catch((err) => push(err.message, "error"))
-                      }
-                      className="text-xs font-semibold text-muted hover:text-ink transition-colors px-2 py-1"
-                    >
-                      Undo
-                    </button>
+                  {isAdmin && (
+                    p.status === "scheduled" ? (
+                      <button
+                        onClick={() => {
+                          setSelected(p);
+                          setForm({ actualPayoutDate: todayISO(), transactionRef: "", notes: "" });
+                        }}
+                        className="btn-primary-clean py-1.5 px-3 text-xs"
+                      >
+                        Mark completed
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          correctPayout(p.id, { status: "scheduled" })
+                            .then(() => {
+                              push("Payout returned to scheduled");
+                              return load();
+                            })
+                            .catch((err) => push(err.message, "error"))
+                        }
+                        className="text-xs font-semibold text-muted hover:text-ink transition-colors px-2 py-1"
+                      >
+                        Undo
+                      </button>
+                    )
                   )}
                 </div>
               </div>

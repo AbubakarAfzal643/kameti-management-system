@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { Contribution } from "../models/Contribution.js";
 import { Member } from "../models/Member.js";
 import { httpError } from "../middleware/errorHandler.js";
@@ -19,7 +20,7 @@ async function memberMap(kametiId) {
   return Object.fromEntries(members.map((m) => [String(m._id), m]));
 }
 
-router.get("/", async (req, res, next) => {
+router.get("/", requireAuth, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     await refreshContributionStatuses(kameti._id);
@@ -42,7 +43,7 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.post("/:id/pay", async (req, res, next) => {
+router.post("/:id/pay", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const doc = await Contribution.findOne({ _id: req.params.id, kametiId: kameti._id });
@@ -78,7 +79,7 @@ router.post("/:id/pay", async (req, res, next) => {
   }
 });
 
-router.put("/:id/correct", async (req, res, next) => {
+router.put("/:id/correct", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const doc = await Contribution.findOne({ _id: req.params.id, kametiId: kameti._id });

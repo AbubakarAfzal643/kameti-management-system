@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { Payout } from "../models/Payout.js";
 import { Member } from "../models/Member.js";
 import { httpError } from "../middleware/errorHandler.js";
@@ -7,7 +8,7 @@ import { audit, getOrCreateKameti, serializePayout } from "../services/kametiSer
 
 const router = Router();
 
-router.get("/", async (_req, res, next) => {
+router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const payouts = await Payout.find({ kametiId: kameti._id }).sort({ turnNumber: 1 });
@@ -24,7 +25,7 @@ router.get("/", async (_req, res, next) => {
   }
 });
 
-router.post("/:id/complete", async (req, res, next) => {
+router.post("/:id/complete", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const payout = await Payout.findOne({ _id: req.params.id, kametiId: kameti._id });
@@ -55,7 +56,7 @@ router.post("/:id/complete", async (req, res, next) => {
   }
 });
 
-router.put("/:id/correct", async (req, res, next) => {
+router.put("/:id/correct", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const payout = await Payout.findOne({ _id: req.params.id, kametiId: kameti._id });
