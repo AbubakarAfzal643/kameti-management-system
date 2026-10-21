@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { User, Shield } from "lucide-react";
+import { Shield, User } from "lucide-react";
 import { createMember, fetchMembers, removeMember, updateMember } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -40,10 +40,21 @@ export default function Members() {
   const members = useMemo(() => {
     const list = data?.members || [];
     const q = search.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (m) => m.fullName.toLowerCase().includes(q) || String(m.memberNumber).includes(q) || m.phone.includes(q)
-    );
+    const matching = q
+      ? list.filter(
+          (m) =>
+            m.fullName.toLowerCase().includes(q) ||
+            String(m.memberNumber).includes(q) ||
+            m.phone.includes(q)
+        )
+      : list;
+    return matching.slice().sort((a, b) => {
+      const aAssigned = a.payoutTurn != null;
+      const bAssigned = b.payoutTurn != null;
+      if (aAssigned !== bAssigned) return aAssigned ? -1 : 1;
+      if (aAssigned && a.payoutTurn !== b.payoutTurn) return a.payoutTurn - b.payoutTurn;
+      return a.memberNumber - b.memberNumber;
+    });
   }, [data, search]);
 
   function openCreate() {
@@ -61,7 +72,8 @@ export default function Members() {
       fullName: member.fullName,
       phone: member.phone || "",
       memberNumber: String(member.memberNumber),
-      payoutTurn: member.payoutTurn ? String(member.payoutTurn) : "",
+      payoutTurn:
+        member.memberNumber === 1 ? "1" : member.payoutTurn ? String(member.payoutTurn) : "",
     });
     setOpen(true);
   }
@@ -138,7 +150,7 @@ export default function Members() {
             {locked ? " · membership is locked after activation" : ""}
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -149,7 +161,7 @@ export default function Members() {
             <button
               onClick={openCreate}
               disabled={locked || data.members.length >= data.memberLimit}
-              className="btn-primary-clean"
+              className="btn-primary-clean w-full sm:w-auto"
             >
               Add member
             </button>
@@ -191,8 +203,18 @@ export default function Members() {
                 </thead>
                 <tbody>
                   {members.map((m) => (
-                    <tr key={m.id}>
-                      <td className="font-semibold text-ink">{m.fullName}</td>
+                    <tr key={m.id} className="member-row-enter">
+                      <td className="font-semibold text-ink">
+                        <span className="inline-flex items-center gap-2">
+                          {m.fullName}
+                          {m.memberNumber === 1 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                              <Shield size={11} aria-hidden="true" />
+                              Admin
+                            </span>
+                          ) : null}
+                        </span>
+                      </td>
                       <td className="text-muted">{m.phone || "—"}</td>
                       <td className="font-medium text-ink">{m.memberNumber}</td>
                       <td className="text-muted">{m.payoutTurn ? `Turn ${m.payoutTurn}` : "—"}</td>
@@ -225,17 +247,37 @@ export default function Members() {
             </div>
           </div>
           <div className="grid gap-3 md:hidden">
-            {members.map((m) => (
-              <article key={m.id} className="rounded-2xl border border-line bg-white p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold">{m.fullName}</p>
-                    <p className="text-xs text-muted">
-                      Member {m.memberNumber} · Turn {m.payoutTurn || "unassigned"}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">{m.phone || "No phone"}</p>
+            {members.map((m, index) => (
+              <article
+                key={m.id}
+                className="card-smooth member-card-enter p-4"
+                style={{ "--member-card-index": index }}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-semibold">{m.fullName}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                      <span>Member {m.memberNumber}</span>
+                      <span aria-hidden="true">·</span>
+                      {m.payoutTurn ? (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-primary">
+                          Turn {m.payoutTurn}
+                        </span>
+                      ) : (
+                        <span>Unassigned</span>
+                      )}
+                      {m.memberNumber === 1 ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                          <Shield size={11} aria-hidden="true" />
+                          Admin
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 break-all text-xs text-muted">{m.phone || "No phone"}</p>
                   </div>
-                  <StatusBadge status={m.status} />
+                  <div className="shrink-0">
+                    <StatusBadge status={m.status} />
+                  </div>
                 </div>
                 {isAdmin && (
                   <div className="mt-3 flex gap-3 text-sm">
@@ -311,11 +353,15 @@ export default function Members() {
                 value={form.payoutTurn}
                 onChange={(e) => setForm({ ...form, payoutTurn: e.target.value })}
                 className="mt-1.5 input-clean disabled:bg-gray-100 disabled:cursor-not-allowed"
-                disabled={locked}
+                disabled={locked || editing?.memberNumber === 1}
                 placeholder={locked ? "Locked" : "Turn 1-15"}
               />
               <p className="mt-1 text-[11px] text-muted">
-                {locked ? "Locked after activation" : "Can also use random draw"}
+                {locked
+                  ? "Locked after activation"
+                  : editing?.memberNumber === 1
+                    ? "Turn 1 is reserved for member No. 1"
+                    : "Can also use random draw"}
               </p>
             </div>
           </div>

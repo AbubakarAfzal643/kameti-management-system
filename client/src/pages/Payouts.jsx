@@ -43,7 +43,7 @@ export default function Payouts() {
   async function runDraw(confirmRedraw = false) {
     try {
       await randomDraw(confirmRedraw);
-      push("Randomized payout order saved on the server");
+      push("Member No. 1 is set to Turn 1; the remaining order was randomized");
       setConfirm(null);
       await load();
     } catch (err) {
@@ -54,7 +54,7 @@ export default function Payouts() {
   async function clearOrder() {
     try {
       await clearPayoutOrder();
-      push("Payout turns cleared");
+      push("Other payout turns cleared; member No. 1 remains at Turn 1");
       setConfirm(null);
       await load();
     } catch (err) {
@@ -257,9 +257,9 @@ export default function Payouts() {
         }
         message={
           confirm?.type === "draw"
-            ? "The server will shuffle members once and persist the order. A completed draw is not rerun silently."
+            ? "Member No. 1 stays at Turn 1; the server randomizes and saves the remaining members. A completed draw is not rerun silently."
             : confirm?.type === "clear"
-              ? "Turns will be removed so you can assign them again while the Kameti is still in draft."
+              ? "Other turns will be cleared so you can assign them again while the Kameti is still in draft. Member No. 1 stays at Turn 1."
               : "This does not move money. It only records that the organizer marked this payout as handed over."
         }
         confirmLabel="Confirm"
