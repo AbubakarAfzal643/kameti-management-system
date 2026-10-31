@@ -14,6 +14,7 @@ import {
   Shield,
   User,
   Globe,
+  Receipt,
 } from "lucide-react";
 import { todayLabel } from "../utils/format.js";
 import { MorphingSpinner } from "./MorphingSpinner.jsx";
@@ -22,6 +23,7 @@ import { useToast } from "../context/ToastContext.jsx";
 
 const TITLES = {
   "/admin/dashboard": "Admin Dashboard",
+  "/admin/collection": "Payment Collection",
   "/admin/members": "Member Management",
   "/admin/contributions": "Contribution Ledger",
   "/admin/payouts": "Payout Schedule & Draws",
@@ -56,6 +58,7 @@ export default function Layout() {
   const navItems = isAdmin
     ? [
         { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { to: "/admin/collection", label: "Payment Collection", icon: Receipt },
         { to: "/admin/members", label: "Members", icon: Users },
         { to: "/admin/contributions", label: "Contributions", icon: Wallet },
         { to: "/admin/payouts", label: "Payout Schedule", icon: CalendarCheck },
@@ -78,14 +81,17 @@ export default function Layout() {
 
   const SidebarContent = () => (
     <>
-      {/* Brand & Logo */}
+      {/* Brand & Logo with glowing glass pill */}
       <div className="mb-7 flex items-center justify-between px-1">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-[#087F5B] text-white shadow-md shadow-emerald-600/20">
-            <Coins size={20} strokeWidth={2} />
+        <Link to="/" className="flex items-center gap-3 group">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/25 border border-emerald-400/40 transition-transform duration-200 group-hover:scale-105">
+            <Coins size={20} strokeWidth={2.2} className="text-white stroke-white" />
           </div>
           <div>
-            <p className="text-base font-bold tracking-tight text-ink">Kameti</p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-base font-bold tracking-tight text-white">Kameti</p>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 status-dot-pulse" />
+            </div>
             <p className="text-[11px] font-medium text-muted">
               {isAdmin ? "Admin Portal" : "Member Portal"}
             </p>
@@ -93,24 +99,26 @@ export default function Layout() {
         </Link>
       </div>
 
-      {/* Role Indicator Banner in Sidebar */}
+      {/* Role Indicator Banner in Sidebar (Dark Frosted Glass) */}
       <div
-        className={`mb-5 flex items-center gap-2 rounded-xl p-2.5 text-xs font-semibold ${
+        className={`mb-5 flex items-center gap-2.5 rounded-xl p-3 text-xs font-semibold backdrop-blur-md transition-all ${
           isAdmin
-            ? "border border-emerald-200/80 bg-emerald-50 text-emerald-800"
-            : "border border-blue-200/80 bg-blue-50 text-blue-800"
+            ? "border border-emerald-500/25 bg-emerald-950/30 text-emerald-300 shadow-[inset_0_1px_0_rgba(16,185,129,0.15)]"
+            : "border border-sky-500/25 bg-sky-950/30 text-sky-300 shadow-[inset_0_1px_0_rgba(56,189,248,0.15)]"
         }`}
       >
         <div
-          className={`flex h-6 w-6 items-center justify-center rounded-lg ${
-            isAdmin ? "bg-emerald-600 text-white" : "bg-blue-600 text-white"
+          className={`flex h-6 w-6 items-center justify-center rounded-lg font-bold ${
+            isAdmin
+              ? "bg-emerald-500/20 text-white border border-emerald-500/40"
+              : "bg-sky-500/20 text-white border border-sky-500/40"
           }`}
         >
-          {isAdmin ? <Shield size={13} /> : <User size={13} />}
+          {isAdmin ? <Shield size={13} className="text-white stroke-white" /> : <User size={13} className="text-white stroke-white" />}
         </div>
         <div className="min-w-0">
           <p className="font-bold leading-tight">{isAdmin ? "Admin Access" : "Member Access"}</p>
-          <p className="text-[10px] font-normal opacity-85">
+          <p className="text-[10px] font-normal opacity-80">
             {isAdmin ? "Full Read & Edit Rights" : "Secure Read-Only Access"}
           </p>
         </div>
@@ -124,10 +132,10 @@ export default function Layout() {
             to={to}
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
+              `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-emerald-50 text-[#087F5B] font-semibold shadow-xs border border-emerald-200/60"
-                  : "text-muted hover:bg-gray-100/70 hover:text-ink"
+                  ? "bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent text-emerald-300 font-semibold border border-emerald-500/35 shadow-[0_0_20px_rgba(16,185,129,0.12)]"
+                  : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 hover:border-white/5 border border-transparent"
               }`
             }
           >
@@ -136,11 +144,9 @@ export default function Layout() {
                 <Icon
                   size={18}
                   strokeWidth={isActive ? 2.2 : 1.8}
-                  className={`transition-transform duration-150 group-hover:scale-110 ${
-                    isActive ? "text-[#087F5B]" : "text-muted group-hover:text-ink"
-                  }`}
+                  className={`transition-transform duration-200 group-hover:scale-110 text-white stroke-white`}
                 />
-                <span>{label}</span>
+                <span className="tracking-wide">{label}</span>
               </>
             )}
           </NavLink>
@@ -148,19 +154,19 @@ export default function Layout() {
       </nav>
 
       {/* Sidebar Footer with Logout & Landing Link */}
-      <div className="mt-auto border-t border-line pt-4 px-1 flex flex-col gap-2">
+      <div className="mt-auto border-t border-white/10 pt-4 px-1 flex flex-col gap-2">
         <Link
           to="/"
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted hover:bg-gray-100 hover:text-ink transition-colors"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors border border-transparent hover:border-white/10"
         >
-          <Globe size={15} />
+          <Globe size={15} className="text-white stroke-white" />
           <span>Public Landing Page</span>
         </Link>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors w-full text-left"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-200 hover:border-rose-500/30 border border-transparent transition-colors w-full text-left"
         >
-          <LogOut size={15} />
+          <LogOut size={15} className="text-white stroke-white" />
           <span>Logout</span>
         </button>
       </div>
@@ -168,9 +174,9 @@ export default function Layout() {
   );
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-canvas text-ink">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-white p-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-[#0A0D15]/85 backdrop-blur-2xl p-5 lg:flex shadow-[4px_0_30px_rgba(0,0,0,0.5)]">
         <SidebarContent />
       </aside>
 
@@ -178,23 +184,23 @@ export default function Layout() {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity duration-300"
             onClick={() => setOpen(false)}
           />
-          <div className="relative flex h-full w-[min(82vw,280px)] flex-col border-r border-line bg-white p-5 shadow-2xl animate-fadeIn">
+          <div className="relative flex h-full w-[min(82vw,280px)] flex-col border-r border-white/10 bg-[#0A0D15]/95 backdrop-blur-2xl p-5 shadow-2xl animate-fadeIn">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-[#087F5B] text-white">
-                  <Coins size={18} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30">
+                  <Coins size={18} className="text-white stroke-white" />
                 </div>
-                <span className="font-bold text-ink">Kameti</span>
+                <span className="font-bold text-white tracking-tight">Kameti</span>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:bg-gray-50 hover:text-ink transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.1] hover:text-white transition-colors"
                 aria-label="Close menu"
               >
-                <X size={16} />
+                <X size={16} className="text-white stroke-white" />
               </button>
             </div>
             <SidebarContent />
@@ -204,44 +210,44 @@ export default function Layout() {
 
       {/* Main layout container */}
       <div className="lg:pl-64">
-        {/* Sticky Header */}
-        <header className="sticky top-0 z-30 border-b border-line bg-white/80 backdrop-blur-md">
+        {/* Sticky Header with Frosted Glass Effect */}
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080B12]/80 backdrop-blur-xl shadow-sm">
           <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-muted hover:bg-gray-50 hover:text-ink lg:hidden transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.1] hover:text-white lg:hidden transition-colors"
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
               >
-                <Menu size={18} />
+                <Menu size={18} className="text-white stroke-white" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-bold text-ink sm:text-xl tracking-tight">
+                <h1 className="truncate text-lg font-bold text-white sm:text-xl tracking-tight">
                   {title}
                 </h1>
-                <p className="truncate text-xs text-muted">{todayLabel()}</p>
+                <p className="truncate text-xs text-muted font-medium">{todayLabel()}</p>
               </div>
             </div>
 
             {/* Header Right Items: Role Pill & Logout */}
             <div className="flex items-center gap-2.5">
               <div
-                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${
                   isAdmin
-                    ? "border border-emerald-200/80 bg-emerald-50 text-emerald-800"
-                    : "border border-blue-200/80 bg-blue-50 text-blue-800"
+                    ? "border border-emerald-500/30 bg-emerald-950/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
+                    : "border border-sky-500/30 bg-sky-950/50 text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.15)]"
                 }`}
               >
-                {isAdmin ? <Shield size={12} /> : <User size={12} />}
+                {isAdmin ? <Shield size={12} className="text-white stroke-white" /> : <User size={12} className="text-white stroke-white" />}
                 <span>{isAdmin ? "Admin" : "Member"}</span>
               </div>
 
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-white hover:border-rose-500/40 hover:bg-rose-950/30 hover:text-rose-300 transition-all duration-150 shadow-xs"
                 title="Logout"
               >
-                <LogOut size={14} />
+                <LogOut size={14} className="text-white stroke-white" />
                 <span className="hidden sm:inline">Logout</span>
               </button>
             </div>
@@ -255,7 +261,7 @@ export default function Layout() {
               <div className="flex flex-col items-center justify-center min-h-[55vh] gap-6 animate-fadeIn select-none">
                 <MorphingSpinner size="xl" />
                 <div className="flex flex-col items-center gap-1.5">
-                  <p className="text-base font-bold text-ink tracking-tight flex items-center gap-2">
+                  <p className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                     Loading {title}...
                   </p>
                   <p className="text-xs text-muted">Syncing circle records</p>

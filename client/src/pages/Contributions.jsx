@@ -90,19 +90,20 @@ export default function Contributions() {
   return (
     <div className="space-y-5">
       {!isAdmin && (
-        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
-          <User size={15} className="text-blue-600 shrink-0" />
+        <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3.5 text-xs text-sky-200 flex items-center gap-2.5 backdrop-blur-md shadow-xs">
+          <User size={15} className="text-white stroke-white shrink-0" />
           <span>
-            <strong>Contribution Register (Read-Only):</strong> Verified records of member installments and payment receipts. Contact circle Admin to record or correct a payment.
+            <strong className="text-white">Contribution Register (Read-Only):</strong> Verified records of member installments and payment receipts. Contact circle Admin to record or correct a payment.
           </span>
         </div>
       )}
 
-      <div className="grid gap-2 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Filter Toolbar (Glass Card) */}
+      <div className="grid gap-2.5 card-smooth p-4 sm:grid-cols-2 lg:grid-cols-5">
         <select
           value={filters.memberId}
           onChange={(e) => setFilters({ ...filters, memberId: e.target.value })}
-          className="rounded-xl border border-line px-3 py-2 text-sm"
+          className="input-clean"
         >
           <option value="">All members</option>
           {members.map((m) => (
@@ -114,7 +115,7 @@ export default function Contributions() {
         <select
           value={filters.installmentNumber}
           onChange={(e) => setFilters({ ...filters, installmentNumber: e.target.value })}
-          className="rounded-xl border border-line px-3 py-2 text-sm"
+          className="input-clean"
         >
           <option value="">All months</option>
           {installments.map((n) => (
@@ -139,11 +140,10 @@ export default function Contributions() {
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           placeholder="Search name or reference"
           className="input-clean"
-        >
-        </input>
+        />
         <button
           onClick={() => load().catch((err) => push(err.message, "error"))}
-          className="btn-secondary-clean"
+          className="btn-secondary-clean w-full"
         >
           Apply search
         </button>
@@ -179,10 +179,10 @@ export default function Contributions() {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id}>
-                      <td className="font-semibold text-ink">{row.memberName}</td>
-                      <td>Month {row.installmentNumber}</td>
-                      <td className="font-medium text-ink">{row.amountDueLabel}</td>
-                      <td className="font-medium text-emerald-700">{row.amountPaidLabel}</td>
+                      <td className="font-semibold text-white">{row.memberName}</td>
+                      <td className="text-muted">Month {row.installmentNumber}</td>
+                      <td className="font-medium text-slate-200">{row.amountDueLabel}</td>
+                      <td className="font-medium text-emerald-400">{row.amountPaidLabel}</td>
                       <td className="text-muted">{formatDate(row.dueDate)}</td>
                       <td>
                         <StatusBadge status={row.status} />
@@ -193,7 +193,7 @@ export default function Contributions() {
                           {row.status !== "paid" ? (
                             <button
                               onClick={() => openPay(row)}
-                              className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                              className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
                             >
                               Record
                             </button>
@@ -201,7 +201,7 @@ export default function Contributions() {
                           {row.amountPaidPaisa > 0 ? (
                             <button
                               onClick={() => openCorrect(row)}
-                              className="ml-3 text-xs font-medium text-muted hover:text-ink transition-colors"
+                              className="ml-3 text-xs font-medium text-slate-400 hover:text-white transition-colors"
                             >
                               Correct
                             </button>
@@ -216,28 +216,28 @@ export default function Contributions() {
           </div>
           <div className="grid gap-3 lg:hidden">
             {rows.map((row) => (
-              <article key={row.id} className="rounded-2xl border border-line bg-white p-4">
+              <article key={row.id} className="card-smooth p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold">{row.memberName}</p>
+                    <p className="font-semibold text-white">{row.memberName}</p>
                     <p className="text-xs text-muted">
                       Installment {row.installmentNumber} · due {formatDate(row.dueDate)}
                     </p>
                   </div>
                   <StatusBadge status={row.status} />
                 </div>
-                <p className="mt-3 text-sm">
-                  {row.amountPaidLabel} of {row.amountDueLabel}
+                <p className="mt-3 text-sm text-slate-200">
+                  <span className="font-semibold text-emerald-400">{row.amountPaidLabel}</span> of {row.amountDueLabel}
                 </p>
                 {isAdmin && (
-                  <div className="mt-3 flex gap-3">
+                  <div className="mt-3 flex gap-3 pt-2 border-t border-white/10">
                     {row.status !== "paid" ? (
-                      <button onClick={() => openPay(row)} className="text-sm text-primary font-medium">
+                      <button onClick={() => openPay(row)} className="text-sm text-emerald-400 font-medium hover:text-emerald-300 transition-colors">
                         Record payment
                       </button>
                     ) : null}
                     {row.amountPaidPaisa > 0 ? (
-                      <button onClick={() => openCorrect(row)} className="text-sm text-muted font-medium">
+                      <button onClick={() => openCorrect(row)} className="text-sm text-slate-400 font-medium hover:text-white transition-colors">
                         Correct payment
                       </button>
                     ) : null}
@@ -256,53 +256,63 @@ export default function Contributions() {
       >
         {selected ? (
           <form
-            className="space-y-3"
+            className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               setConfirmOpen(true);
             }}
           >
             <p className="text-sm text-muted">
-              {selected.memberName} · installment {selected.installmentNumber} · due {selected.amountDueLabel}
+              <span className="font-semibold text-white">{selected.memberName}</span> · installment {selected.installmentNumber} · due {selected.amountDueLabel}
             </p>
-            <label className="block text-sm font-medium text-ink">
-              Amount received (PKR)
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Amount received (PKR) <span className="text-rose-400">*</span>
+              </label>
               <input
                 required
                 type="number"
                 min="0"
                 value={form.amountRupees}
                 onChange={(e) => setForm({ ...form, amountRupees: e.target.value })}
-                className="mt-1 input-clean"
+                className="input-clean"
               />
-            </label>
-            <label className="block text-sm font-medium text-ink">
-              Payment date
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Payment date
+              </label>
               <input
                 type="date"
                 value={form.paymentDate}
                 onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
-                className="mt-1 input-clean"
+                className="input-clean"
               />
-            </label>
-            <label className="block text-sm font-medium text-ink">
-              Transaction reference
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Transaction reference
+              </label>
               <input
                 value={form.transactionRef}
                 onChange={(e) => setForm({ ...form, transactionRef: e.target.value })}
-                className="mt-1 input-clean"
+                placeholder="e.g. Bank Transfer ID, EasyPaisa, Cash"
+                className="input-clean"
               />
-            </label>
-            <label className="block text-sm font-medium text-ink">
-              Notes
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Notes
+              </label>
               <textarea
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                className="mt-1 input-clean"
+                className="input-clean"
                 rows={2}
+                placeholder="Optional bookkeeping notes"
               />
-            </label>
-            <div className="flex justify-end gap-2.5 pt-2">
+            </div>
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
               <button type="button" onClick={() => setSelected(null)} className="btn-secondary-clean">
                 Cancel
               </button>

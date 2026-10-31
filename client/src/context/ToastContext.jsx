@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info } from "lucide-react";
 
 const ToastContext = createContext(null);
 
@@ -21,20 +21,24 @@ export function ToastProvider({ children }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center justify-center gap-2.5 rounded-2xl border px-5 py-3 text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 animate-slideUp w-full text-center ${
+            className={`pointer-events-auto flex items-center justify-center gap-2.5 rounded-2xl border px-5 py-3 text-sm font-semibold shadow-2xl backdrop-blur-2xl transition-all duration-300 animate-slideUp w-full text-center ${
               toast.type === "error"
-                ? "border-rose-200/90 bg-white/95 text-rose-800 shadow-rose-950/10"
-                : "border-emerald-200/90 bg-white/95 text-emerald-900 shadow-emerald-950/10"
+                ? "border-rose-500/40 bg-[#160910]/90 text-rose-200 shadow-[0_12px_32px_rgba(244,63,94,0.25)]"
+                : toast.type === "info"
+                ? "border-sky-500/40 bg-[#08121C]/90 text-sky-200 shadow-[0_12px_32px_rgba(56,189,248,0.25)]"
+                : "border-emerald-500/40 bg-[#071610]/90 text-emerald-200 shadow-[0_12px_32px_rgba(16,185,129,0.25)]"
             }`}
           >
             <div className="flex items-center justify-center shrink-0">
               {toast.type === "error" ? (
-                <AlertCircle size={18} className="text-rose-500" />
+                <AlertCircle size={18} className="text-white stroke-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+              ) : toast.type === "info" ? (
+                <Info size={18} className="text-white stroke-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
               ) : (
-                <CheckCircle2 size={18} className="text-emerald-600" />
+                <CheckCircle2 size={18} className="text-white stroke-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
               )}
             </div>
-            <span className="leading-snug">{toast.message}</span>
+            <span className="leading-snug text-white font-medium">{toast.message}</span>
           </div>
         ))}
       </div>

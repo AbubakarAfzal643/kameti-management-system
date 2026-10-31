@@ -12,9 +12,9 @@ export const DEFAULT_KAMETI = {
   description: "",
   memberLimit: 12,
   monthlyContributionPaisa: 500000,
-  startDate: todayISO(),
+  startDate: "2026-11-01",
   contributionDueDay: 5,
-  firstPayoutDate: addMonthsISO(todayISO(), 1),
+  firstPayoutDate: "2026-11-10",
   payoutOrderMethod: "manual",
   randomDrawCompleted: false,
   status: "draft",
@@ -25,6 +25,9 @@ export async function getOrCreateKameti() {
   let kameti = await Kameti.findOne().sort({ createdAt: 1 });
   if (!kameti) {
     kameti = await Kameti.create(DEFAULT_KAMETI);
+  } else if (kameti.status === "draft" && kameti.firstPayoutDate !== "2026-11-10") {
+    kameti.firstPayoutDate = "2026-11-10";
+    await kameti.save();
   }
   return kameti;
 }

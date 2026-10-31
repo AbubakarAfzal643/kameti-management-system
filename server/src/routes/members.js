@@ -28,6 +28,29 @@ const ADMIN_MEMBER_NUMBER = 1;
 router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
+
+    // Auto-heal admin member (Member #1) to Turn 1 if lost after random-draw
+    const adminMember = await Member.findOne({
+      kametiId: kameti._id,
+      memberNumber: ADMIN_MEMBER_NUMBER,
+      status: "active",
+    });
+    if (adminMember && adminMember.payoutTurn !== ADMIN_MEMBER_NUMBER) {
+      const anyOtherAssigned = await Member.exists({
+        kametiId: kameti._id,
+        status: "active",
+        memberNumber: { $ne: ADMIN_MEMBER_NUMBER },
+        payoutTurn: { $ne: null },
+      });
+      if (anyOtherAssigned || kameti.randomDrawCompleted) {
+        adminMember.payoutTurn = ADMIN_MEMBER_NUMBER;
+        await Member.updateOne(
+          { _id: adminMember._id },
+          { $set: { payoutTurn: ADMIN_MEMBER_NUMBER } }
+        );
+      }
+    }
+
     const members = await Member.find({ kametiId: kameti._id, status: "active" }).sort({ memberNumber: 1 });
     const items = await Promise.all(
       members.map(async (member) => ({
@@ -197,7 +220,14 @@ router.post("/payout-order", requireAdmin, async (req, res, next) => {
       member.payoutTurn = turn;
     }
     await Member.updateMany({ kametiId: kameti._id, status: "active" }, { $set: { payoutTurn: null } });
-    await Promise.all(members.map((member) => member.save()));
+    await Promise.all(
+      members.map((member) =>
+        Member.updateOne(
+          { _id: member._id },
+          { $set: { payoutTurn: member.payoutTurn } }
+        )
+      )
+    );
     kameti.payoutOrderMethod = "manual";
     await kameti.save();
     await audit(kameti._id, "assign_payout_order", "Member", "", { count: assignments.length });
@@ -221,16 +251,33 @@ router.post("/random-draw", requireAdmin, async (req, res, next) => {
     }
     const members = await Member.find({ kametiId: kameti._id, status: "active" });
     if (members.length < 2) throw httpError(400, "Add at least 2 members before drawing.");
-    const firstMember = members.find((member) => member.memberNumber === ADMIN_MEMBER_NUMBER);
-    const shuffled = shuffle(members.filter((member) => member !== firstMember));
-    if (firstMember) firstMember.payoutTurn = ADMIN_MEMBER_NUMBER;
+    
+    // Explicitly identify Admin (Member #1) so Turn 1 is unconditionally preserved
+    const firstMember = members.find((member) => Number(member.memberNumber) === ADMIN_MEMBER_NUMBER);
+    const otherMembers = members.filter((member) => Number(member.memberNumber) !== ADMIN_MEMBER_NUMBER);
+    const shuffled = shuffle(otherMembers);
+    
+    if (firstMember) {
+      firstMember.payoutTurn = ADMIN_MEMBER_NUMBER;
+    }
     shuffled.forEach((member, index) => {
       member.payoutTurn = index + (firstMember ? 2 : 1);
     });
-    await Member.updateMany({ kametiId: kameti._id, status: "active" }, { $set: { payoutTurn: null } });
-    await Promise.all(shuffled.map((m) => m.save()));
-    if (firstMember) await firstMember.save();
+
     const ordered = firstMember ? [firstMember, ...shuffled] : shuffled;
+
+    // Reset all turns first, then write explicitly to DB
+    await Member.updateMany({ kametiId: kameti._id, status: "active" }, { $set: { payoutTurn: null } });
+    await Promise.all(
+      ordered.map((m) =>
+        Member.updateOne(
+          { _id: m._id },
+          { $set: { payoutTurn: m.payoutTurn } }
+        )
+      )
+    );
+
+    kameti.firstPayoutDate = "2026-11-10";
     kameti.payoutOrderMethod = "random";
     kameti.randomDrawCompleted = true;
     await kameti.save();
@@ -238,7 +285,7 @@ router.post("/random-draw", requireAdmin, async (req, res, next) => {
       order: ordered.map((m) => ({ id: m._id, name: m.fullName, turn: m.payoutTurn })),
     });
     res.json({
-      message: "Randomized payout order saved.",
+      message: "Randomized payout order saved. Turn 1 is assigned to Admin.",
       members: ordered.map(serializeMember),
     });
   } catch (err) {

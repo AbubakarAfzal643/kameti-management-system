@@ -2,47 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══════════════════════════════════════════════════════
-   CLEAN & ELEGANT DESIGN SYSTEM WITH SMOOTH TRANSITIONS
-   ═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   PREMIUM BLACK-THEMED GLASSMORPHISM DESIGN SYSTEM
+   Futuristic Dark Aesthetics · Translucent Glass · Soft Glowing Accents
+   ═══════════════════════════════════════════════════════════════════ */
 
 /* ── Root & Base ── */
 html, body, #root {
   min-height: 100%;
   font-family: "Plus Jakarta Sans", "DM Sans", "Segoe UI", system-ui, sans-serif;
-  color: #18212F;
+  color: #F8FAFC;
+  background-color: #07090E;
 }
 
 body {
-  background-color: #F8FAF9;
-  /* Subtle, clean ambient radial glow at the top right to give depth without distraction */
+  /* Multi-layered dark cosmic mesh gradient with ethereal emerald and violet ambient glows */
+  background-color: #07090E;
   background-image: 
-    radial-gradient(at 100% 0%, rgba(8, 127, 91, 0.04) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(14, 165, 233, 0.03) 0px, transparent 40%);
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(16, 185, 129, 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 20%, rgba(6, 182, 212, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 10% 80%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 85% 90%, rgba(16, 185, 129, 0.06) 0%, transparent 55%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Ensure form controls match dark aesthetic */
 input, select, textarea, button {
   font: inherit;
+  color-scheme: dark;
 }
 
-/* ── Custom Modern Scrollbar ── */
+select option {
+  background-color: #0D121D;
+  color: #F8FAFC;
+}
+
+/* ── Pure White Lucide React Icons Everywhere Across the Entire Website ── */
+svg.lucide, .lucide {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* ── Custom Futuristic Glass Scrollbar ── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(0, 0, 0, 0.35);
 }
 ::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
-  transition: background 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+  background: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
 }
 
 /* ── Table Overflow Container ── */
@@ -51,14 +70,14 @@ input, select, textarea, button {
   -webkit-overflow-scrolling: touch;
 }
 
-/* ══════════════════════════════════════════════
-   SMOOTH TRANSITION UTILITIES & COOL EFFECTS
-   ══════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   GLASSMORPHISM UTILITIES & POLISHED COMPONENT STYLES
+   ══════════════════════════════════════════════════════════ */
 @layer components {
 
   /* ── Page Route Transition ── */
   .page-transition {
-    animation: pageSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: pageSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes pageSlideUp {
     0% {
@@ -71,22 +90,30 @@ input, select, textarea, button {
     }
   }
 
-  /* ── Interactive Card with Smooth Lift & Glow ── */
+  /* ── Premium Glass Card with Specular Edge & Ambient Hover ── */
   .card-smooth {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 1rem;
-    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04), 0 1px 2px -1px rgba(16, 24, 40, 0.04);
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.22s ease;
+    background: linear-gradient(135deg, rgba(16, 22, 34, 0.65) 0%, rgba(10, 14, 22, 0.55) 100%);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 1.15rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45), 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.24s ease,
+                background-color 0.24s ease;
   }
   .card-smooth:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -1px rgba(16, 24, 40, 0.03);
-    border-color: #94A3B8;
+    background: linear-gradient(135deg, rgba(20, 28, 44, 0.72) 0%, rgba(13, 18, 28, 0.62) 100%);
+    border-color: rgba(52, 211, 153, 0.32);
+    box-shadow: 0 16px 44px -4px rgba(0, 0, 0, 0.65), 
+                0 0 24px -2px rgba(16, 185, 129, 0.18), 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
   }
 
+  /* ── Interactive Stagger Animations for Members ── */
   .member-card-enter {
     animation: memberCardEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(var(--member-card-index, 0) * 45ms);
@@ -97,7 +124,7 @@ input, select, textarea, button {
   @keyframes memberCardEnter {
     from {
       opacity: 0;
-      transform: translateY(10px) scale(0.99);
+      transform: translateY(12px) scale(0.98);
     }
     to {
       opacity: 1;
@@ -105,25 +132,29 @@ input, select, textarea, button {
     }
   }
   @keyframes memberRowEnter {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ── Stat Card (Clean with top subtle accent) ── */
+  /* ── Stat Card (Futuristic Glass Tile with Radiant Accent) ── */
   .stat-card-clean {
     position: relative;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 1rem;
+    background: linear-gradient(145deg, rgba(18, 25, 40, 0.6) 0%, rgba(10, 14, 24, 0.5) 100%);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 1.15rem;
     padding: 1.25rem;
-    box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     overflow: hidden;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .stat-card-clean:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 28px -4px rgba(8, 127, 91, 0.08), 0 4px 12px -2px rgba(16, 24, 40, 0.04);
-    border-color: #087F5B;
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 
+                0 0 24px -2px rgba(16, 185, 129, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
   .stat-card-clean::before {
     content: '';
@@ -131,8 +162,8 @@ input, select, textarea, button {
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #087F5B, #10B981);
+    height: 2px;
+    background: linear-gradient(90deg, #10B981, #34D399, #06B6D4);
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -140,178 +171,206 @@ input, select, textarea, button {
     opacity: 1;
   }
 
-  /* ── Primary Action Button ── */
+  /* ── Primary Action Button (Bioluminescent Emerald Glass) ── */
   .btn-primary-clean {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: linear-gradient(135deg, #087F5B 0%, #065F46 100%);
+    background: linear-gradient(135deg, #10B981 0%, #059669 50%, #047857 100%);
     color: #FFFFFF;
     font-weight: 600;
     font-size: 0.875rem;
     padding: 0.55rem 1.15rem;
     border-radius: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(8, 127, 91, 0.2);
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.32), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-primary-clean:hover {
-    background: linear-gradient(135deg, #099268 0%, #087F5B 100%);
-    box-shadow: 0 4px 12px rgba(8, 127, 91, 0.3);
+    background: linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%);
+    box-shadow: 0 6px 24px rgba(16, 185, 129, 0.45), 
+                0 0 15px rgba(52, 211, 153, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
     transform: translateY(-1px);
     color: #FFFFFF;
   }
   .btn-primary-clean:active {
     transform: translateY(0) scale(0.98);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
   }
   .btn-primary-clean:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
   }
 
-  /* ── Secondary Button ── */
+  /* ── Secondary Button (Translucent Frosted Glass) ── */
   .btn-secondary-clean {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: #FFFFFF;
-    color: #334155;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #F1F5F9;
     font-weight: 500;
     font-size: 0.875rem;
     padding: 0.55rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid #CBD5E1;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     cursor: pointer;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-secondary-clean:hover {
-    background: #F8FAFC;
-    border-color: #94A3B8;
-    color: #0F172A;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 255, 255, 0.08);
   }
   .btn-secondary-clean:active {
     transform: translateY(0) scale(0.98);
   }
 
-  /* ── Danger Button ── */
+  /* ── Danger Button (Glowing Ruby Glass) ── */
   .btn-danger-clean {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: #EF4444;
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
     color: #FFFFFF;
     font-weight: 600;
     font-size: 0.875rem;
     padding: 0.55rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid transparent;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    box-shadow: 0 4px 18px rgba(239, 68, 68, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .btn-danger-clean:hover {
-    background: #DC2626;
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    background: linear-gradient(135deg, #F87171 0%, #EF4444 100%);
+    box-shadow: 0 6px 24px rgba(239, 68, 68, 0.45), 0 0 14px rgba(239, 68, 68, 0.3);
     transform: translateY(-1px);
   }
   .btn-danger-clean:active {
     transform: translateY(0) scale(0.98);
   }
 
-  /* ── Modern Clean Inputs ── */
+  /* ── Modern Dark Glass Inputs ── */
   .input-clean {
     width: 100%;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    background: rgba(13, 18, 28, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 0.75rem;
     padding: 0.55rem 0.85rem;
     font-size: 0.875rem;
-    color: #18212F;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.02);
+    color: #F8FAFC;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(255, 255, 255, 0.02);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .input-clean:hover {
-    border-color: #94A3B8;
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(16, 22, 34, 0.8);
   }
   .input-clean:focus {
     outline: none;
-    border-color: #087F5B;
-    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.12);
+    border-color: #10B981;
+    background: rgba(13, 18, 28, 0.9);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 18px rgba(16, 185, 129, 0.15);
   }
   .input-clean::placeholder {
-    color: #94A3B8;
+    color: rgba(148, 163, 184, 0.5);
   }
 
-  /* ── Clean Table Styling ── */
+  /* ── Clean Dark Table Styling ── */
   .table-clean {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
   }
   .table-clean thead th {
-    background: #F8FAFC;
-    color: #475569;
+    background: rgba(14, 19, 31, 0.75);
+    backdrop-filter: blur(8px);
+    color: #94A3B8;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     text-align: left;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid #CBD5E1;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .table-clean thead th.text-center,
+  .table-clean thead th.\!text-center,
+  .table-clean tbody td.text-center,
+  .table-clean tbody td.\!text-center {
+    text-align: center;
+  }
+  .table-clean thead th.text-right,
+  .table-clean thead th.\!text-right,
+  .table-clean tbody td.text-right,
+  .table-clean tbody td.\!text-right {
+    text-align: right;
   }
   .table-clean tbody td {
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid #F1F5F9;
-    color: #1E293B;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #E2E8F0;
     font-size: 0.875rem;
     transition: background-color 0.15s ease;
   }
   .table-clean tbody tr:hover td {
-    background-color: #F8FAFC;
+    background-color: rgba(255, 255, 255, 0.035);
   }
   .table-clean tbody tr:last-child td {
     border-bottom: none;
   }
 
-  /* ── Progress Bar ── */
+  /* ── Neon Bioluminescent Progress Bar ── */
   .progress-track-clean {
-    background: #E2E8F0;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 9999px;
     overflow: hidden;
     height: 0.65rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
   }
   .progress-fill-clean {
     height: 100%;
     border-radius: 9999px;
-    background: linear-gradient(90deg, #10B981 0%, #087F5B 100%);
-    box-shadow: 0 1px 4px rgba(8, 127, 91, 0.25);
+    background: linear-gradient(90deg, #059669 0%, #10B981 50%, #34D399 100%);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
     transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* ── Modal Dialog Popup ── */
+  /* ── Obsidian Glass Modal Dialog ── */
   .modal-dialog-clean {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 1.25rem;
-    box-shadow: 0 20px 40px -10px rgba(16, 24, 40, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.03);
-    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    background: linear-gradient(145deg, rgba(16, 22, 34, 0.92) 0%, rgba(9, 13, 20, 0.95) 100%);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 1.35rem;
+    box-shadow: 0 25px 65px -10px rgba(0, 0, 0, 0.85), 
+                0 0 35px -5px rgba(16, 185, 129, 0.12),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+    animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes modalPopIn {
     0% {
       opacity: 0;
-      transform: scale(0.96) translateY(6px);
+      transform: scale(0.96) translateY(8px);
     }
     100% {
       opacity: 1;
@@ -337,20 +396,20 @@ input, select, textarea, button {
   .status-dot-pulse::after {
     content: '';
     position: absolute;
-    inset: -2px;
+    inset: -3px;
     border-radius: 9999px;
     background: inherit;
-    opacity: 0.5;
-    animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    opacity: 0.6;
+    animation: statusPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
   @keyframes statusPulse {
-    0%, 100% { transform: scale(1); opacity: 0.5; }
-    50% { transform: scale(1.6); opacity: 0; }
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(2); opacity: 0; }
   }
 
   /* ── Morphing Spinner Animation ── */
   .animate-smoothMorph {
-    animation: smoothMorph 3s ease-in-out infinite;
+    animation: smoothMorph 3.2s ease-in-out infinite;
   }
 
   @keyframes smoothMorph {

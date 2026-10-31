@@ -8,12 +8,13 @@ import {
   fetchPayouts,
   randomDraw,
 } from "../api.js";
-import { formatDate, todayISO } from "../utils/format.js";
+import { formatDate, getPayoutDateForTurn, todayISO } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 
 export default function Payouts() {
   const { push } = useToast();
@@ -82,21 +83,33 @@ export default function Payouts() {
       />
     );
   }
-  if (!data) return <p className="text-sm text-muted">Loading payout schedule…</p>;
+  if (!data) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
+        <MorphingSpinner size="xl" />
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-white tracking-tight">Loading payout schedule...</p>
+          <p className="text-xs text-muted">Retrieving turn order & distribution records</p>
+        </div>
+      </div>
+    );
+  }
+
   const draft = data.kametiStatus === "draft";
 
   return (
     <div className="space-y-5">
       {!isAdmin && (
-        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
-          <User size={15} className="text-blue-600 shrink-0" />
+        <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3.5 text-xs text-sky-200 flex items-center gap-2.5 backdrop-blur-md shadow-xs">
+          <User size={15} className="text-white stroke-white shrink-0" />
           <span>
-            <strong>Payout Schedule (Read-Only):</strong> Payout turns and scheduled disbursement dates. Contact circle Admin for turn inquiries.
+            <strong className="text-white">Payout Schedule (Read-Only):</strong> Payout turns and scheduled disbursement dates. Contact circle Admin for turn inquiries.
           </span>
         </div>
       )}
 
-      <div className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">
+      {/* Info Notice (Glass Card) */}
+      <div className="card-smooth p-4 text-sm text-slate-300">
         Expected gross payout is monthly contribution × number of eligible members. Completing a payout only updates
         this register; it does not send a bank transfer.
       </div>
@@ -133,13 +146,16 @@ export default function Payouts() {
             <li key={p.id} className="card-smooth p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-muted uppercase tracking-wider">Turn {p.turnNumber}</p>
-                  <p className="text-lg font-bold text-ink mt-0.5">{p.memberName}</p>
+                  <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Turn {p.turnNumber}
+                  </p>
+                  <p className="text-lg font-bold text-white mt-1 tracking-tight">{p.memberName}</p>
                   <p className="text-sm text-muted mt-0.5">
-                    Scheduled {formatDate(p.scheduledDate)} · <span className="font-semibold text-ink">{p.expectedAmountLabel}</span>
+                    Scheduled {formatDate(p.scheduledDate)} · <span className="font-semibold text-slate-200">{p.expectedAmountLabel}</span>
                   </p>
                   {p.status === "completed" ? (
-                    <p className="mt-1 text-xs font-medium text-emerald-700">
+                    <p className="mt-1 text-xs font-medium text-emerald-400">
                       Recorded {formatDate(p.actualPayoutDate)}
                       {p.transactionRef ? ` · ${p.transactionRef}` : ""}
                     </p>
@@ -154,7 +170,7 @@ export default function Payouts() {
                           setSelected(p);
                           setForm({ actualPayoutDate: todayISO(), transactionRef: "", notes: "" });
                         }}
-                        className="btn-primary-clean py-1.5 px-3 text-xs"
+                        className="btn-primary-clean py-1.5 px-3.5 text-xs"
                       >
                         Mark completed
                       </button>
@@ -168,7 +184,7 @@ export default function Payouts() {
                             })
                             .catch((err) => push(err.message, "error"))
                         }
-                        className="text-xs font-semibold text-muted hover:text-ink transition-colors px-2 py-1"
+                        className="text-xs font-semibold text-slate-400 hover:text-white transition-colors px-2.5 py-1.5 rounded-lg border border-white/10 hover:border-white/20 hover:bg-white/[0.05]"
                       >
                         Undo
                       </button>
@@ -182,17 +198,50 @@ export default function Payouts() {
       )}
 
       {draft && members.length > 0 ? (
-        <section className="rounded-2xl border border-line bg-white p-4">
-          <h2 className="font-semibold">Current turn assignments</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <section className="card-smooth p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3.5">
+            <h2 className="font-semibold text-white tracking-tight">Current turn assignments</h2>
+            <span className="text-xs text-muted">Payout scheduled on the 10th of every month</span>
+          </div>
+          <ul className="grid gap-2.5 sm:grid-cols-2">
             {members
               .slice()
-              .sort((a, b) => (a.payoutTurn || 99) - (b.payoutTurn || 99))
-              .map((m) => (
-                <li key={m.id} className="rounded-xl bg-canvas px-3 py-2 text-sm">
-                  {m.payoutTurn ? `Turn ${m.payoutTurn}` : "Unassigned"} · {m.fullName}
-                </li>
-              ))}
+              .sort((a, b) => {
+                if (Number(a.memberNumber) === 1) return -1;
+                if (Number(b.memberNumber) === 1) return 1;
+                return (a.payoutTurn || 99) - (b.payoutTurn || 99);
+              })
+              .map((m) => {
+                const payoutDate = getPayoutDateForTurn(m.payoutTurn);
+                return (
+                  <li key={m.id} className="rounded-xl bg-white/[0.04] border border-white/5 px-3.5 py-2.5 text-sm text-slate-200 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2">
+                      {m.fullName}
+                      {Number(m.memberNumber) === 1 && (
+                        <span className="rounded-full bg-emerald-500/20 border border-emerald-500/35 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                          Admin
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex items-center gap-2 text-xs">
+                      {m.payoutTurn ? (
+                        <>
+                          <span className="font-semibold text-emerald-300">
+                            Turn {m.payoutTurn}
+                          </span>
+                          {payoutDate && (
+                            <span className="rounded-md bg-white/[0.06] border border-white/10 px-2 py-0.5 font-mono text-emerald-400 font-semibold">
+                              {payoutDate}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-muted">Unassigned</span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
           </ul>
         </section>
       ) : null}
@@ -200,45 +249,55 @@ export default function Payouts() {
       <Modal open={Boolean(selected)} title="Record payout" onClose={() => setSelected(null)}>
         {selected ? (
           <form
-            className="space-y-3"
+            className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               setConfirm({ type: "complete" });
             }}
           >
             <p className="text-sm text-muted">
-              {selected.memberName} receives {selected.expectedAmountLabel}. This is a bookkeeping record only.
+              <span className="font-semibold text-white">{selected.memberName}</span> receives {selected.expectedAmountLabel}. This is a bookkeeping record only.
             </p>
-            <label className="block text-sm">
-              Actual payout date
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Actual payout date <span className="text-rose-400">*</span>
+              </label>
               <input
                 type="date"
+                required
                 value={form.actualPayoutDate}
                 onChange={(e) => setForm({ ...form, actualPayoutDate: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+                className="input-clean"
               />
-            </label>
-            <label className="block text-sm">
-              Transaction reference
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Transaction reference
+              </label>
               <input
                 value={form.transactionRef}
                 onChange={(e) => setForm({ ...form, transactionRef: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+                placeholder="e.g. Bank slip, Cheque No., Cash acknowledgment"
+                className="input-clean"
               />
-            </label>
-            <label className="block text-sm">
-              Notes
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-white mb-1.5">
+                Notes
+              </label>
               <textarea
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-line px-3 py-2"
+                className="input-clean"
+                rows={2}
+                placeholder="Optional bookkeeping notes"
               />
-            </label>
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setSelected(null)} className="rounded-xl border border-line px-4 py-2">
+            </div>
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
+              <button type="button" onClick={() => setSelected(null)} className="btn-secondary-clean">
                 Cancel
               </button>
-              <button className="rounded-xl bg-primary px-4 py-2 text-white">Continue</button>
+              <button className="btn-primary-clean">Continue</button>
             </div>
           </form>
         ) : null}

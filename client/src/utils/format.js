@@ -42,3 +42,17 @@ export function statusLabel(status) {
   };
   return map[status] || status;
 }
+
+export function getPayoutDateForTurn(turnNumber) {
+  const turn = Number(turnNumber);
+  if (!turn || turn < 1) return null;
+  // Turn 1 is 10/Nov/26; subsequent turns advance by 1 month on the 10th
+  const baseYear = 2026;
+  const baseMonthIndex = 10; // 0-indexed: 10 is November
+  const totalMonths = baseMonthIndex + (turn - 1);
+  const year = baseYear + Math.floor(totalMonths / 12);
+  const monthIndex = totalMonths % 12;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const shortYear = String(year).slice(-2);
+  return `10/${months[monthIndex]}/${shortYear}`;
+}

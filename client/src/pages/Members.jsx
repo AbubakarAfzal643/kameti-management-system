@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Shield, User } from "lucide-react";
+import { Pencil, Shield, Trash2, User } from "lucide-react";
 import { createMember, fetchMembers, removeMember, updateMember } from "../api.js";
-import { formatDate } from "../utils/format.js";
+import { formatDate, getPayoutDateForTurn } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import Modal, { ConfirmDialog } from "../components/Modal.jsx";
@@ -49,6 +49,10 @@ export default function Members() {
         )
       : list;
     return matching.slice().sort((a, b) => {
+      // Admin (Member No. 1) is unconditionally row 1
+      if (Number(a.memberNumber) === 1) return -1;
+      if (Number(b.memberNumber) === 1) return 1;
+
       const aAssigned = a.payoutTurn != null;
       const bAssigned = b.payoutTurn != null;
       if (aAssigned !== bAssigned) return aAssigned ? -1 : 1;
@@ -125,7 +129,7 @@ export default function Members() {
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
         <MorphingSpinner size="xl" />
         <div className="flex flex-col items-center gap-1">
-          <p className="text-base font-bold text-ink">Loading members...</p>
+          <p className="text-base font-bold text-white tracking-tight">Loading members...</p>
           <p className="text-xs text-muted">Retrieving roster & payout turns</p>
         </div>
       </div>
@@ -135,10 +139,10 @@ export default function Members() {
   return (
     <div className="space-y-5">
       {!isAdmin && (
-        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
-          <User size={15} className="text-blue-600 shrink-0" />
+        <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3.5 text-xs text-sky-200 flex items-center gap-2.5 backdrop-blur-md shadow-xs">
+          <User size={15} className="text-white stroke-white shrink-0" />
           <span>
-            <strong>Member Directory:</strong> View-only participant list and turn order. Contact circle Admin to register new participants or change details.
+            <strong className="text-white">Member Directory:</strong> View-only participant list and turn order. Contact circle Admin to register new participants or change details.
           </span>
         </div>
       )}
@@ -146,11 +150,11 @@ export default function Members() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-muted">
-            {data.members.length} of {data.memberLimit} members
+            <span className="font-semibold text-white">{data.members.length}</span> of {data.memberLimit} members
             {locked ? " · membership is locked after activation" : ""}
           </p>
         </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -197,47 +201,55 @@ export default function Members() {
                     <th className="text-left">No.</th>
                     <th className="text-left">Turn</th>
                     <th className="text-left">Added</th>
-                    <th className="text-left">Payments</th>
-                    {isAdmin && <th className="text-right">Actions</th>}
+                    <th className="text-left">Payout Date</th>
+                    {isAdmin && <th className="text-center !text-center whitespace-nowrap !pr-12 sm:!pr-16 w-36">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {members.map((m) => (
                     <tr key={m.id} className="member-row-enter">
-                      <td className="font-semibold text-ink">
+                      <td className="font-semibold text-white">
                         <span className="inline-flex items-center gap-2">
                           {m.fullName}
                           {m.memberNumber === 1 ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                              <Shield size={11} aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                              <Shield size={11} aria-hidden="true" className="text-white stroke-white" />
                               Admin
                             </span>
                           ) : null}
                         </span>
                       </td>
                       <td className="text-muted">{m.phone || "—"}</td>
-                      <td className="font-medium text-ink">{m.memberNumber}</td>
+                      <td className="font-medium text-slate-200">{m.memberNumber}</td>
                       <td className="text-muted">{m.payoutTurn ? `Turn ${m.payoutTurn}` : "—"}</td>
                       <td className="text-muted">{formatDate(m.dateAdded)}</td>
-                      <td className="font-medium text-ink">
-                        {m.stats.paidInstallments}/{m.stats.installments || 0} paid
+                      <td className="font-semibold text-emerald-400">
+                        {getPayoutDateForTurn(m.payoutTurn) || "—"}
                       </td>
                       {isAdmin && (
-                        <td className="text-right">
-                          <button
-                            onClick={() => openEdit(m)}
-                            className="mr-3 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
-                          >
-                            Edit
-                          </button>
-                          {!locked ? (
+                        <td className="text-center !text-center whitespace-nowrap !pr-12 sm:!pr-16">
+                          <div className="inline-flex items-center justify-center gap-2">
                             <button
-                              onClick={() => setPendingDelete(m)}
-                              className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
+                              type="button"
+                              onClick={() => openEdit(m)}
+                              title="Edit member"
+                              aria-label={`Edit ${m.fullName}`}
+                              className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/40 text-slate-300 hover:text-white transition-all duration-200 hover:shadow-[0_0_14px_rgba(16,185,129,0.3)] active:scale-95"
                             >
-                              Remove
+                              <Pencil size={14} aria-hidden="true" />
                             </button>
-                          ) : null}
+                            {!locked ? (
+                              <button
+                                type="button"
+                                onClick={() => setPendingDelete(m)}
+                                title="Remove member"
+                                aria-label={`Remove ${m.fullName}`}
+                                className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-slate-300 hover:text-white transition-all duration-200 hover:shadow-[0_0_14px_rgba(244,63,94,0.3)] active:scale-95"
+                              >
+                                <Trash2 size={14} aria-hidden="true" />
+                              </button>
+                            ) : null}
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -255,20 +267,27 @@ export default function Members() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="break-words font-semibold">{m.fullName}</p>
+                    <p className="break-words font-semibold text-white">{m.fullName}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                       <span>Member {m.memberNumber}</span>
                       <span aria-hidden="true">·</span>
                       {m.payoutTurn ? (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-primary">
-                          Turn {m.payoutTurn}
-                        </span>
+                        <>
+                          <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 font-semibold text-emerald-300">
+                            Turn {m.payoutTurn}
+                          </span>
+                          {getPayoutDateForTurn(m.payoutTurn) && (
+                            <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 font-semibold text-emerald-400">
+                              {getPayoutDateForTurn(m.payoutTurn)}
+                            </span>
+                          )}
+                        </>
                       ) : (
                         <span>Unassigned</span>
                       )}
                       {m.memberNumber === 1 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                          <Shield size={11} aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-slate-300 border border-white/10">
+                          <Shield size={11} aria-hidden="true" className="text-white stroke-white" />
                           Admin
                         </span>
                       ) : null}
@@ -280,13 +299,25 @@ export default function Members() {
                   </div>
                 </div>
                 {isAdmin && (
-                  <div className="mt-3 flex gap-3 text-sm">
-                    <button onClick={() => openEdit(m)} className="text-primary font-medium">
-                      Edit
+                  <div className="mt-3 flex items-center justify-end gap-2 pt-2.5 pr-1.5 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(m)}
+                      title="Edit member"
+                      aria-label={`Edit ${m.fullName}`}
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/40 text-slate-300 hover:text-white transition-all duration-200 hover:shadow-[0_0_14px_rgba(16,185,129,0.3)] active:scale-95"
+                    >
+                      <Pencil size={14} aria-hidden="true" />
                     </button>
                     {!locked ? (
-                      <button onClick={() => setPendingDelete(m)} className="text-red-600 font-medium">
-                        Remove
+                      <button
+                        type="button"
+                        onClick={() => setPendingDelete(m)}
+                        title="Remove member"
+                        aria-label={`Remove ${m.fullName}`}
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-slate-300 hover:text-white transition-all duration-200 hover:shadow-[0_0_14px_rgba(244,63,94,0.3)] active:scale-95"
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
                       </button>
                     ) : null}
                   </div>
@@ -300,8 +331,8 @@ export default function Members() {
       <Modal open={open} title={editing ? "Edit member" : "Add new member"} onClose={() => setOpen(false)}>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-ink">
-              Full name <span className="text-rose-500">*</span>
+            <label className="block text-sm font-semibold text-white">
+              Full name <span className="text-rose-400">*</span>
             </label>
             <input
               required
@@ -314,7 +345,7 @@ export default function Members() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-ink">
+            <label className="block text-sm font-semibold text-white">
               Phone number <span className="text-xs font-normal text-muted">(optional)</span>
             </label>
             <input
@@ -327,8 +358,8 @@ export default function Members() {
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-semibold text-ink">
-                Member number <span className="text-rose-500">*</span>
+              <label className="block text-sm font-semibold text-white">
+                Member number <span className="text-rose-400">*</span>
               </label>
               <input
                 required
@@ -343,7 +374,7 @@ export default function Members() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink">
+              <label className="block text-sm font-semibold text-white">
                 Payout turn <span className="text-xs font-normal text-muted">(optional)</span>
               </label>
               <input
@@ -352,7 +383,7 @@ export default function Members() {
                 max="15"
                 value={form.payoutTurn}
                 onChange={(e) => setForm({ ...form, payoutTurn: e.target.value })}
-                className="mt-1.5 input-clean disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:cursor-not-allowed"
                 disabled={locked || editing?.memberNumber === 1}
                 placeholder={locked ? "Locked" : "Turn 1-15"}
               />
@@ -366,7 +397,7 @@ export default function Members() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-line">
+          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-white/10">
             <button
               type="button"
               onClick={() => setOpen(false)}

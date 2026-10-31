@@ -4,6 +4,8 @@ import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
+import { Download } from "lucide-react";
 
 export default function History() {
   const { push } = useToast();
@@ -31,9 +33,22 @@ export default function History() {
       });
   }, [type, push]);
 
+  if (!loaded) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
+        <MorphingSpinner size="xl" />
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-white tracking-tight">Loading audit history...</p>
+          <p className="text-xs text-muted">Retrieving historical records & logs</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-2 sm:flex-row">
+      {/* Search & Filter Toolbar */}
+      <div className="flex flex-col gap-2.5 sm:flex-row">
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
@@ -56,7 +71,8 @@ export default function History() {
           href={exportHistoryUrl()}
           className="btn-primary-clean"
         >
-          Export CSV
+          <Download size={15} className="text-white stroke-white" />
+          <span>Export CSV</span>
         </a>
       </div>
 
@@ -85,9 +101,9 @@ export default function History() {
                   {rows.map((row, index) => (
                     <tr key={`${row.type}-${row.related}-${index}`}>
                       <td className="text-muted">{formatDate(row.date)}</td>
-                      <td className="font-semibold text-ink">{row.memberName}</td>
-                      <td className="capitalize font-medium text-ink">{row.type}</td>
-                      <td className="font-semibold text-ink">{row.amountLabel}</td>
+                      <td className="font-semibold text-white">{row.memberName}</td>
+                      <td className="capitalize font-medium text-slate-200">{row.type}</td>
+                      <td className="font-semibold text-emerald-400">{row.amountLabel}</td>
                       <td className="text-muted">{row.related}</td>
                       <td>
                         <StatusBadge status={row.status} />
@@ -101,18 +117,18 @@ export default function History() {
           </div>
           <div className="grid gap-3 md:hidden">
             {rows.map((row, index) => (
-              <article key={`${row.type}-${index}`} className="rounded-2xl border border-line bg-white p-4">
+              <article key={`${row.type}-${index}`} className="card-smooth p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold">{row.memberName}</p>
+                    <p className="font-semibold text-white">{row.memberName}</p>
                     <p className="text-xs capitalize text-muted">
                       {row.type} · {row.related}
                     </p>
                   </div>
                   <StatusBadge status={row.status} />
                 </div>
-                <p className="mt-2 text-sm">
-                  {row.amountLabel} · {formatDate(row.date)}
+                <p className="mt-2 text-sm text-slate-200">
+                  <span className="font-semibold text-emerald-400">{row.amountLabel}</span> · {formatDate(row.date)}
                 </p>
               </article>
             ))}

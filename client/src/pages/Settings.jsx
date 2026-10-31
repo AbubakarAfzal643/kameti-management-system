@@ -4,6 +4,8 @@ import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
+import { AlertTriangle } from "lucide-react";
 
 const empty = {
   name: "",
@@ -73,12 +75,25 @@ export default function Settings() {
 
   if (error && !kameti) {
     return (
-      <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center text-sm text-muted">
-        Settings could not be loaded. Start the API and connect MongoDB Atlas, then refresh.
-      </p>
+      <div className="card-smooth p-10 text-center">
+        <p className="font-semibold text-white">Settings could not be loaded</p>
+        <p className="mt-2 text-sm text-muted">
+          Start the API and connect MongoDB Atlas, then refresh this page.
+        </p>
+      </div>
     );
   }
-  if (!kameti) return <p className="text-sm text-muted">Loading settings…</p>;
+  if (!kameti) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
+        <MorphingSpinner size="xl" />
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-white tracking-tight">Loading settings...</p>
+          <p className="text-xs text-muted">Retrieving circle parameters & configuration</p>
+        </div>
+      </div>
+    );
+  }
 
   const summary = [
     ["Total members (configured)", kameti.totalMembers],
@@ -93,30 +108,30 @@ export default function Settings() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.2fr,0.8fr]">
       <form onSubmit={submit} className="space-y-4 card-smooth p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-ink">Kameti details</h2>
+        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+          <h2 className="font-bold text-white tracking-tight text-lg">Kameti details</h2>
           <StatusBadge status={kameti.status} />
         </div>
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm font-semibold text-white">
           Kameti name
           <input
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="mt-1 input-clean"
+            className="mt-1.5 input-clean"
           />
         </label>
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm font-semibold text-white">
           Description (optional)
           <textarea
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="mt-1 input-clean"
+            className="mt-1.5 input-clean"
             rows={2}
           />
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-ink">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <label className="block text-sm font-semibold text-white">
             Number of members
             <input
               required
@@ -126,10 +141,10 @@ export default function Settings() {
               disabled={locked}
               value={form.memberLimit}
               onChange={(e) => setForm({ ...form, memberLimit: Number(e.target.value) })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             />
           </label>
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-semibold text-white">
             Monthly contribution (PKR)
             <input
               required
@@ -138,10 +153,10 @@ export default function Settings() {
               disabled={locked}
               value={form.monthlyContributionRupees}
               onChange={(e) => setForm({ ...form, monthlyContributionRupees: Number(e.target.value) })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             />
           </label>
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-semibold text-white">
             Start date
             <input
               required
@@ -149,10 +164,10 @@ export default function Settings() {
               disabled={locked}
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             />
           </label>
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-semibold text-white">
             Contribution due day
             <input
               required
@@ -162,10 +177,10 @@ export default function Settings() {
               disabled={locked}
               value={form.contributionDueDay}
               onChange={(e) => setForm({ ...form, contributionDueDay: Number(e.target.value) })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             />
           </label>
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-semibold text-white">
             First payout date
             <input
               required
@@ -173,16 +188,16 @@ export default function Settings() {
               disabled={locked}
               value={form.firstPayoutDate}
               onChange={(e) => setForm({ ...form, firstPayoutDate: e.target.value })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             />
           </label>
-          <label className="block text-sm font-medium text-ink">
+          <label className="block text-sm font-semibold text-white">
             Payout order method
             <select
               disabled={locked}
               value={form.payoutOrderMethod}
               onChange={(e) => setForm({ ...form, payoutOrderMethod: e.target.value })}
-              className="mt-1 input-clean disabled:bg-gray-50 disabled:text-muted"
+              className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             >
               <option value="manual">Manually assigned</option>
               <option value="random">Randomized draw</option>
@@ -190,12 +205,12 @@ export default function Settings() {
           </label>
         </div>
         {locked ? (
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted pt-1">
             Schedule fields are locked after activation so historical payments and payouts stay intact. Name and
             description can still be edited.
           </p>
         ) : null}
-        <div className="flex flex-wrap gap-2.5 pt-2">
+        <div className="flex flex-wrap gap-2.5 pt-3 border-t border-white/10">
           <button className="btn-primary-clean">Save settings</button>
           {!locked ? (
             <button
@@ -223,23 +238,26 @@ export default function Settings() {
 
       <aside className="space-y-4">
         <section className="card-smooth p-6">
-          <h2 className="font-semibold">Calculated summary</h2>
+          <h2 className="font-semibold text-white tracking-tight text-base pb-2 border-b border-white/10">Calculated summary</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {summary.map(([label, value]) => (
               <li key={label} className="flex items-start justify-between gap-3">
                 <span className="text-muted">{label}</span>
-                <span className="text-right font-medium">{value}</span>
+                <span className="text-right font-medium text-slate-200">{value}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs leading-5 text-muted">{kameti.collectionAssumption}</p>
+          <p className="mt-4 text-xs leading-5 text-muted border-t border-white/10 pt-3">{kameti.collectionAssumption}</p>
           <p className="mt-2 text-xs leading-5 text-muted">
             Example: 12 members contributing Rs. 5,000 produces Rs. 60,000 expected monthly collection.
           </p>
         </section>
-        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
-          This app has no login. Use it only on a trusted computer or private network. Do not publish it on the open
-          internet with writable access to financial records.
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-5 text-xs sm:text-sm text-amber-200 backdrop-blur-md shadow-xs flex items-start gap-2.5">
+          <AlertTriangle size={18} className="text-white stroke-white shrink-0 mt-0.5" />
+          <span>
+            This app has no open public signup. Use it only on a trusted computer or private network. Do not publish it on the open
+            internet with writable access to financial records.
+          </span>
         </section>
       </aside>
 

@@ -4,6 +4,7 @@ import Login from "./pages/Login.jsx";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import PaymentCollection from "./pages/PaymentCollection.jsx";
 import Members from "./pages/Members.jsx";
 import Contributions from "./pages/Contributions.jsx";
 import Payouts from "./pages/Payouts.jsx";
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/admin" element={<Layout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="collection" element={<PaymentCollection />} />
           <Route path="members" element={<Members />} />
           <Route path="contributions" element={<Contributions />} />
           <Route path="payouts" element={<Payouts />} />
@@ -47,13 +49,15 @@ export default function App() {
           <Route path="contributions" element={<Contributions />} />
           <Route path="payouts" element={<Payouts />} />
           <Route path="history" element={<History />} />
-          {/* Members trying to hit settings get redirected to member dashboard */}
+          {/* Members trying to hit collection or settings get redirected to member dashboard */}
+          <Route path="collection" element={<Navigate to="/member/dashboard" replace />} />
           <Route path="settings" element={<Navigate to="/member/dashboard" replace />} />
         </Route>
       </Route>
 
       {/* ── Legacy Path Redirects ── */}
       <Route path="/dashboard" element={<LegacyRedirect subpath="dashboard" />} />
+      <Route path="/collection" element={<LegacyRedirect subpath="collection" />} />
       <Route path="/members" element={<LegacyRedirect subpath="members" />} />
       <Route path="/contributions" element={<LegacyRedirect subpath="contributions" />} />
       <Route path="/payouts" element={<LegacyRedirect subpath="payouts" />} />

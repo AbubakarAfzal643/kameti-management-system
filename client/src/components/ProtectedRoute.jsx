@@ -10,7 +10,10 @@ export default function ProtectedRoute({ allowedRoles }) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-canvas gap-4 select-none">
         <MorphingSpinner size="xl" />
-        <p className="text-sm font-semibold text-muted">Checking authentication...</p>
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-base font-bold text-white tracking-tight">Checking authentication...</p>
+          <p className="text-xs text-muted">Verifying session permissions</p>
+        </div>
       </div>
     );
   }

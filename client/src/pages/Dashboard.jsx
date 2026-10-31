@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight, Shield, User } from "lucide-react";
+import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight, Shield, User, Receipt } from "lucide-react";
 import { fetchDashboard } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -27,7 +27,7 @@ export default function Dashboard() {
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-fadeIn select-none">
         <MorphingSpinner size="xl" />
         <div className="flex flex-col items-center gap-1">
-          <p className="text-base font-bold text-ink">Loading dashboard...</p>
+          <p className="text-base font-bold text-white tracking-tight">Loading dashboard...</p>
           <p className="text-xs text-muted">Retrieving monthly collections & turns</p>
         </div>
       </div>
@@ -37,7 +37,7 @@ export default function Dashboard() {
   if (!data) {
     return (
       <div className="card-smooth p-10 text-center">
-        <p className="font-semibold text-ink">Dashboard unavailable</p>
+        <p className="font-semibold text-white">Dashboard unavailable</p>
         <p className="mt-2 text-sm text-muted">
           The API could not load Kameti totals. Start the backend and confirm MongoDB Atlas is connected.
         </p>
@@ -47,13 +47,13 @@ export default function Dashboard() {
 
   const { summary, upcomingDeadlines, memberPaymentStatus, payoutPreview, kameti } = data;
   const cards = [
-    { label: "Total members", value: summary.totalMembers, icon: Users, color: "text-emerald-600 bg-emerald-50" },
-    { label: "Monthly contribution", value: summary.monthlyContributionLabel, icon: Banknote, color: "text-blue-600 bg-blue-50" },
-    { label: "Expected monthly collection", value: summary.expectedMonthlyCollectionLabel, icon: Wallet, color: "text-indigo-600 bg-indigo-50" },
-    { label: "Received this cycle", value: summary.totalReceivedThisCycleLabel, icon: Banknote, color: "text-teal-600 bg-teal-50" },
-    { label: "Outstanding contributions", value: summary.outstandingLabel, icon: AlertCircle, color: "text-amber-600 bg-amber-50" },
-    { label: "Next payout recipient", value: summary.nextPayoutRecipient, icon: UserCheck, color: "text-emerald-700 bg-emerald-50" },
-    { label: "Next payout date", value: formatDate(summary.nextPayoutDate), icon: CalendarClock, color: "text-purple-600 bg-purple-50" },
+    { label: "Total members", value: summary.totalMembers, icon: Users, color: "text-white bg-emerald-500/15 border border-emerald-500/30" },
+    { label: "Monthly contribution", value: summary.monthlyContributionLabel, icon: Banknote, color: "text-white bg-sky-500/15 border border-sky-500/30" },
+    { label: "Expected monthly collection", value: summary.expectedMonthlyCollectionLabel, icon: Wallet, color: "text-white bg-indigo-500/15 border border-indigo-500/30" },
+    { label: "Received this cycle", value: summary.totalReceivedThisCycleLabel, icon: Banknote, color: "text-white bg-teal-500/15 border border-teal-500/30" },
+    { label: "Outstanding contributions", value: summary.outstandingLabel, icon: AlertCircle, color: "text-white bg-amber-500/15 border border-amber-500/30" },
+    { label: "Next payout recipient", value: summary.nextPayoutRecipient, icon: UserCheck, color: "text-white bg-emerald-500/15 border border-emerald-500/30" },
+    { label: "Next payout date", value: formatDate(summary.nextPayoutDate), icon: CalendarClock, color: "text-white bg-purple-500/15 border border-purple-500/30" },
   ];
 
   return (
@@ -61,7 +61,7 @@ export default function Dashboard() {
       {/* Quick actions bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-base font-bold text-ink">{kameti.name}</p>
+          <p className="text-base font-bold text-white tracking-tight">{kameti.name}</p>
           <p className="text-xs text-muted">
             Expected collection assumes every required contribution is received in full.
           </p>
@@ -69,7 +69,11 @@ export default function Dashboard() {
         <div className="flex flex-wrap gap-2.5">
           {isAdmin ? (
             <>
-              <Link to={`${base}/members`} className="btn-primary-clean">
+              <Link to={`${base}/collection`} className="btn-primary-clean">
+                <Receipt size={15} />
+                <span>Payment Collection</span>
+              </Link>
+              <Link to={`${base}/members`} className="btn-secondary-clean">
                 Add members
               </Link>
               <Link to={`${base}/contributions`} className="btn-secondary-clean">
@@ -96,10 +100,10 @@ export default function Dashboard() {
       </div>
 
       {!isAdmin && (
-        <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-blue-900 flex items-center gap-2">
-          <User size={15} className="text-blue-600 shrink-0" />
+        <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3.5 text-xs text-sky-200 flex items-center gap-2.5 backdrop-blur-md shadow-xs">
+          <User size={15} className="text-white stroke-white shrink-0" />
           <span>
-            <strong>Member Mode:</strong> You have real-time visibility into all circle contributions, participant turns, and verified balances.
+            <strong className="text-white">Member Mode:</strong> You have real-time visibility into all circle contributions, participant turns, and verified balances.
           </span>
         </div>
       )}
@@ -110,11 +114,11 @@ export default function Dashboard() {
           <article key={card.label} className="stat-card-clean group">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted">{card.label}</span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${card.color} transition-transform duration-200 group-hover:scale-110`}>
-                <card.icon size={16} />
+              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${card.color} transition-transform duration-200 group-hover:scale-110 shadow-xs`}>
+                <card.icon size={16} className="text-white stroke-white" />
               </div>
             </div>
-            <p className="mt-3 break-words text-xl font-bold tracking-tight text-ink">
+            <p className="mt-3 break-words text-xl font-bold tracking-tight text-white">
               {card.value}
             </p>
           </article>
@@ -125,11 +129,11 @@ export default function Dashboard() {
       <section className="grid gap-5 lg:grid-cols-2">
         {/* Progress card */}
         <article className="card-smooth p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
             Collection progress
           </h2>
-          <p className="mt-2 text-sm text-ink font-semibold">
-            This month: <span className="text-primary font-bold">{summary.monthlyCollectedLabel}</span> of {summary.monthlyDueLabel}
+          <p className="mt-2 text-sm text-slate-200 font-semibold">
+            This month: <span className="text-emerald-400 font-bold">{summary.monthlyCollectedLabel}</span> of {summary.monthlyDueLabel}
           </p>
           <div className="progress-track-clean mt-3">
             <div
@@ -138,23 +142,23 @@ export default function Dashboard() {
             />
           </div>
           <p className="mt-3 text-xs text-muted">
-            Full cycle received: <span className="font-semibold text-ink">{summary.cycleProgressPercent}%</span> · {summary.totalReceivedThisCycleLabel}
+            Full cycle received: <span className="font-semibold text-white">{summary.cycleProgressPercent}%</span> · {summary.totalReceivedThisCycleLabel}
           </p>
         </article>
 
         {/* Deadlines card */}
         <article className="card-smooth p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
             Upcoming contribution deadlines
           </h2>
           {upcomingDeadlines.length === 0 ? (
             <p className="mt-4 text-sm text-muted">No outstanding installments.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-gray-100">
+            <ul className="mt-3 divide-y divide-white/10">
               {upcomingDeadlines.map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-ink">{row.memberName}</p>
+                    <p className="truncate font-semibold text-white">{row.memberName}</p>
                     <p className="text-xs text-muted">
                       Installment {row.installmentNumber} · due {formatDate(row.dueDate)}
                     </p>
@@ -170,17 +174,17 @@ export default function Dashboard() {
       {/* Member payment status */}
       <section className="card-smooth p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
             Member payment status
           </h2>
-          <Link to={`${base}/members`} className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
-            {isAdmin ? "Manage members" : "View all members"} <ArrowUpRight size={14} />
+          <Link to={`${base}/members`} className="flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+            {isAdmin ? "Manage members" : "View all members"} <ArrowUpRight size={14} className="text-white stroke-white" />
           </Link>
         </div>
 
         {memberPaymentStatus.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-line p-8 text-center bg-gray-50/50">
-            <p className="font-semibold text-ink">No members yet</p>
+          <div className="rounded-xl border border-dashed border-white/15 p-8 text-center bg-white/[0.02]">
+            <p className="font-semibold text-white">No members yet</p>
             <p className="mt-1 text-sm text-muted">
               {isAdmin
                 ? "Add 10–15 participants, assign payout turns, then activate the Kameti from Settings."
@@ -194,7 +198,7 @@ export default function Dashboard() {
           </div>
         ) : (
           <>
-            <div className="hidden md:block overflow-hidden rounded-xl border border-line">
+            <div className="hidden md:block overflow-hidden rounded-xl border border-white/10">
               <div className="table-wrap">
                 <table className="table-clean">
                   <thead>
@@ -209,10 +213,10 @@ export default function Dashboard() {
                   <tbody>
                     {memberPaymentStatus.map((m) => (
                       <tr key={m.id}>
-                        <td className="font-semibold text-ink">{m.fullName}</td>
+                        <td className="font-semibold text-white">{m.fullName}</td>
                         <td className="text-muted">{m.memberNumber}</td>
                         <td className="text-muted">{m.payoutTurn || "—"}</td>
-                        <td className="font-medium text-ink">{m.currentInstallment?.amountDueLabel || "—"}</td>
+                        <td className="font-medium text-slate-200">{m.currentInstallment?.amountDueLabel || "—"}</td>
                         <td>
                           {m.currentInstallment ? <StatusBadge status={m.currentInstallment.status} /> : "—"}
                         </td>
@@ -225,10 +229,10 @@ export default function Dashboard() {
 
             <div className="grid gap-2.5 md:hidden">
               {memberPaymentStatus.map((m) => (
-                <div key={m.id} className="rounded-xl border border-line bg-white p-3.5 shadow-xs">
+                <div key={m.id} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-3.5 shadow-xs">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-ink">{m.fullName}</p>
+                      <p className="font-semibold text-white">{m.fullName}</p>
                       <p className="text-xs text-muted">
                         Member {m.memberNumber} · Turn {m.payoutTurn || "—"}
                       </p>
@@ -245,26 +249,26 @@ export default function Dashboard() {
       {/* Payout schedule preview */}
       <section className="card-smooth p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
             Payout schedule preview
           </h2>
-          <Link to={`${base}/payouts`} className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
-            Open full schedule <ArrowUpRight size={14} />
+          <Link to={`${base}/payouts`} className="flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+            Open full schedule <ArrowUpRight size={14} className="text-white stroke-white" />
           </Link>
         </div>
 
         {payoutPreview.length === 0 ? (
           <p className="text-sm text-muted">Activate the Kameti to generate payout turns.</p>
         ) : (
-          <ol className="divide-y divide-gray-100">
+          <ol className="divide-y divide-white/10">
             {payoutPreview.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div>
-                  <p className="font-semibold text-ink">
+                  <p className="font-semibold text-white">
                     Turn {p.turnNumber} · {p.memberName}
                   </p>
                   <p className="text-xs text-muted">
-                    {formatDate(p.scheduledDate)} · <span className="font-medium text-ink">{p.expectedAmountLabel}</span>
+                    {formatDate(p.scheduledDate)} · <span className="font-medium text-slate-200">{p.expectedAmountLabel}</span>
                   </p>
                 </div>
                 <StatusBadge status={p.status} />
