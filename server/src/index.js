@@ -10,6 +10,7 @@ import historyRoutes from "./routes/history.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import authRoutes from "./routes/auth.js";
 import publicRoutes from "./routes/public.js";
+import collectionRoutes from "./routes/collection.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -45,6 +46,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/public", publicRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/collection", collectionRoutes);
 app.use("/api/kameti", kametiRoutes);
 app.use("/api/members", memberRoutes);
 app.use("/api/contributions", contributionRoutes);

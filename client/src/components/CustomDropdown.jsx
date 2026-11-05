@@ -13,6 +13,7 @@ export default function CustomDropdown({
   className = "",
   disabled = false,
   searchable = true,
+  excludeSelected = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -51,6 +52,7 @@ export default function CustomDropdown({
   );
 
   const filteredOptions = normalizedOptions.filter((opt) => {
+    if (excludeSelected && String(opt.value) === String(value)) return false;
     if (!searchTerm.trim()) return true;
     const term = searchTerm.toLowerCase();
     return (
@@ -190,4 +192,3 @@ export default function CustomDropdown({
     </div>
   );
 }
-

@@ -47,6 +47,13 @@ export const fetchPublicSummary = () =>
 
 // Existing Protected Endpoints
 export const fetchDashboard = () => api.get("/dashboard").then((r) => r.data);
+export const fetchPaymentCollection = () => api.get("/collection").then((r) => r.data);
+export const createPaymentCollectionRecord = (payload) =>
+  api.post("/collection", payload).then((r) => r.data);
+export const importPaymentCollectionRecords = (records) =>
+  api.post("/collection/import", { records }).then((r) => r.data);
+export const deletePaymentCollectionRecord = (id) =>
+  api.delete(`/collection/${id}`).then((r) => r.data);
 export const fetchKameti = () => api.get("/kameti").then((r) => r.data);
 export const saveKameti = (payload) => api.put("/kameti", payload).then((r) => r.data);
 export const activateKameti = () => api.post("/kameti/activate").then((r) => r.data);

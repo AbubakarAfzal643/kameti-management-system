@@ -4,8 +4,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Trash2,
-  Building2,
-  Smartphone,
   Sparkles,
   Search,
   TrendingUp,
@@ -17,14 +15,23 @@ import {
   Receipt,
   Wallet,
   Coins,
-  Percent,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext.jsx";
 import { ConfirmDialog } from "../components/Modal.jsx";
 import CustomDropdown from "../components/CustomDropdown.jsx";
-import { fetchMembers } from "../api.js";
-
-const STORAGE_KEY = "kameti_collection_records";
+import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
+import {
+  createPaymentCollectionRecord,
+  deletePaymentCollectionRecord,
+  fetchMembers,
+  fetchPaymentCollection,
+  importPaymentCollectionRecords,
+} from "../api.js";
+import {
+  PAYMENT_ACCOUNT_HOLDER,
+  PAYMENT_ACCOUNTS,
+  PAYMENT_COLLECTION_STORAGE_KEY,
+} from "../utils/paymentCollection.js";
 
 const DEFAULT_MEMBERS = [
   "Muhammad Ali",
@@ -39,41 +46,14 @@ const DEFAULT_MEMBERS = [
   "Maryam Siddiqui",
 ];
 
-const INITIAL_RECORDS = [
-  {
-    id: "rec-1",
-    name: "Muhammad Ali",
-    method: "UBL",
-    amount: 15000,
-    timestamp: "2026-10-31T20:15:00.000Z",
-    formattedDate: "31 Oct 2026",
-    formattedTime: "08:15 PM",
-  },
-  {
-    id: "rec-2",
-    name: "Fatima Noor",
-    method: "NayaPay",
-    amount: 10000,
-    timestamp: "2026-10-31T21:45:00.000Z",
-    formattedDate: "31 Oct 2026",
-    formattedTime: "09:45 PM",
-  },
-  {
-    id: "rec-3",
-    name: "Zainab Tariq",
-    method: "UBL",
-    amount: 25000,
-    timestamp: "2026-10-31T22:30:00.000Z",
-    formattedDate: "31 Oct 2026",
-    formattedTime: "10:30 PM",
-  },
-];
-
 export default function PaymentCollection() {
   const { push } = useToast();
 
   // Circle members state from API
   const [members, setMembers] = useState([]);
+  const [records, setRecords] = useState([]);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [collectionLoading, setCollectionLoading] = useState(true);
 
   // Fetch circle members on mount
   useEffect(() => {
@@ -87,6 +67,52 @@ export default function PaymentCollection() {
         console.warn("Could not load circle members from API, using default list:", err);
       });
   }, []);
+
+  useEffect(() => {
+    async function loadCollection() {
+      let legacyRecords = [];
+      let legacyRecordsValid = true;
+      try {
+        const savedRecords = localStorage.getItem(PAYMENT_COLLECTION_STORAGE_KEY);
+        if (savedRecords) {
+          legacyRecords = JSON.parse(savedRecords);
+          if (!Array.isArray(legacyRecords)) {
+            throw new Error("Saved payment records are not a list.");
+          }
+        }
+      } catch (err) {
+        legacyRecordsValid = false;
+        setErrorMsg(`Could not read saved payment records: ${err.message}`);
+      }
+
+      if (legacyRecordsValid && legacyRecords.length > 0) {
+        try {
+          await importPaymentCollectionRecords(legacyRecords);
+          localStorage.removeItem(PAYMENT_COLLECTION_STORAGE_KEY);
+        } catch (err) {
+          setErrorMsg(`Could not sync previously saved payments: ${err.message}`);
+          push(err.message, "error");
+        }
+      } else if (legacyRecordsValid) {
+        localStorage.removeItem(PAYMENT_COLLECTION_STORAGE_KEY);
+      }
+
+      try {
+        const response = await fetchPaymentCollection();
+        if (!Array.isArray(response.records)) {
+          throw new Error("The shared payment service returned an invalid record list.");
+        }
+        setRecords(response.records);
+      } catch (err) {
+        setErrorMsg(`Could not load shared payment records: ${err.message}`);
+        push(err.message, "error");
+      } finally {
+        setCollectionLoading(false);
+      }
+    }
+
+    loadCollection();
+  }, [push]);
 
   // Format member options for custom dropdown
   const memberOptions = useMemo(() => {
@@ -108,25 +134,11 @@ export default function PaymentCollection() {
     }));
   }, [members]);
 
-  // Records state with localStorage
-  const [records, setRecords] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-      return INITIAL_RECORDS;
-    } catch {
-      return INITIAL_RECORDS;
-    }
-  });
-
   // Form states
   const [name, setName] = useState("");
-  const [method, setMethod] = useState("UBL"); // "UBL" | "NayaPay"
+  const [method, setMethod] = useState("NayaPay");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
   const [successBanner, setSuccessBanner] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -134,30 +146,12 @@ export default function PaymentCollection() {
   const [search, setSearch] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  // Sync with localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    } catch (err) {
-      console.error("Failed to save to localStorage:", err);
-    }
-  }, [records]);
-
   // Statistics calculation
   const stats = useMemo(() => {
     const total = records.reduce((acc, r) => acc + Number(r.amount || 0), 0);
     const count = records.length;
-    const ublTotal = records
-      .filter((r) => r.method === "UBL")
-      .reduce((acc, r) => acc + Number(r.amount || 0), 0);
-    const nayapayTotal = records
-      .filter((r) => r.method === "NayaPay")
-      .reduce((acc, r) => acc + Number(r.amount || 0), 0);
 
-    const ublPercent = total > 0 ? Math.round((ublTotal / total) * 100) : 50;
-    const nayapayPercent = total > 0 ? 100 - ublPercent : 50;
-
-    return { total, count, ublTotal, nayapayTotal, ublPercent, nayapayPercent };
+    return { total, count };
   }, [records]);
 
   // Filtered records
@@ -173,7 +167,7 @@ export default function PaymentCollection() {
   }, [records, search]);
 
   // Handle Form Submission
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setErrorMsg("");
 
@@ -190,36 +184,19 @@ export default function PaymentCollection() {
     }
 
     if (!method) {
-      setErrorMsg("Please choose where you received the payment (UBL or NayaPay).");
+      setErrorMsg("Please choose one of the four payment accounts.");
       return;
     }
 
     setIsSubmitting(true);
 
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-    const formattedTime = now.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-
-    const newRecord = {
-      id: "rec-" + Date.now(),
-      name: trimmedName,
-      method,
-      amount: numAmount,
-      reference: reference.trim() || undefined,
-      timestamp: now.toISOString(),
-      formattedDate,
-      formattedTime,
-    };
-
-    setTimeout(() => {
+    try {
+      const { record: newRecord } = await createPaymentCollectionRecord({
+        name: trimmedName,
+        method,
+        amount: numAmount,
+        reference: reference.trim(),
+      });
       setRecords((prev) => [newRecord, ...prev]);
       setSuccessBanner({
         name: trimmedName,
@@ -235,23 +212,31 @@ export default function PaymentCollection() {
 
       push(`Payment of PKR ${numAmount.toLocaleString()} recorded for ${trimmedName}`, "success");
 
-      // Auto-hide success banner after 4.5s
       setTimeout(() => {
         setSuccessBanner(null);
       }, 4500);
-    }, 280);
+    } catch (err) {
+      setErrorMsg(`Payment could not be saved: ${err.message}`);
+      push(err.message, "error");
+      setIsSubmitting(false);
+    }
   }
 
   // Delete Record
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deletingId) return;
-    setRecords((prev) => prev.filter((r) => r.id !== deletingId));
-    push("Payment record removed", "info");
-    setDeletingId(null);
+    try {
+      await deletePaymentCollectionRecord(deletingId);
+      setRecords((prev) => prev.filter((r) => r.id !== deletingId));
+      push("Payment record removed", "info");
+      setDeletingId(null);
+    } catch (err) {
+      push(err.message, "error");
+    }
   }
 
   return (
-    <div className="relative min-h-screen space-y-8 select-none pb-16">
+    <div className="relative min-h-screen space-y-6 pb-12 sm:space-y-8 sm:pb-16">
       {/* ── Futuristic Ambient Gradient Orbs in Background ── */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <motion.div
@@ -285,7 +270,7 @@ export default function PaymentCollection() {
         />
       </div>
 
-      <div className="relative z-10 space-y-8">
+      <div className="relative z-10 space-y-6 sm:space-y-8">
         {/* ── Top Header with Animated Active Pill ── */}
         <motion.div
           initial={{ opacity: 0, y: -16 }}
@@ -333,7 +318,7 @@ export default function PaymentCollection() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="mx-auto max-w-2xl"
         >
-          <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.09] via-white/[0.04] to-black/40 p-6 sm:p-9 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-visible">
+          <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.09] via-white/[0.04] to-black/40 p-4 min-[400px]:p-6 sm:p-9 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-visible">
             {/* Subtle top specular glow line */}
             <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-75 rounded-t-3xl" />
 
@@ -409,115 +394,65 @@ export default function PaymentCollection() {
                   placeholder="Select a member from circle roster..."
                   icon={User}
                   searchable={true}
+                  excludeSelected
                 />
               </div>
 
-              {/* Field B: Payment Method (UBL / NayaPay large interactive cards) */}
+              {/* Field B: Payment account */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
                   Where Did You Receive the Payment? <span className="text-rose-400">*</span>
                 </label>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {/* Option 1: UBL */}
-                  <motion.div
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setMethod("UBL")}
-                    className={`relative cursor-pointer rounded-2xl p-4 transition-all duration-200 select-none border ${
-                      method === "UBL"
-                        ? "border-blue-400/80 bg-gradient-to-br from-blue-950/70 via-indigo-950/50 to-black/60 shadow-[0_0_28px_rgba(59,130,246,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]"
-                        : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl font-bold text-white transition-all ${
-                            method === "UBL"
-                              ? "bg-gradient-to-br from-blue-500 to-indigo-700 shadow-lg shadow-blue-500/40 border border-blue-300/40"
-                              : "bg-white/[0.08] text-white border border-white/10"
-                          }`}
-                        >
-                          <Building2 size={20} className="text-white stroke-white" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-extrabold text-white tracking-tight">
-                              UBL
-                            </span>
-                            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                              Bank
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            United Bank Limited
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Selection check pill */}
-                      <div
-                        className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                          method === "UBL"
-                            ? "border-blue-400 bg-blue-500 text-white shadow-[0_0_10px_#3b82f6]"
-                            : "border-white/20 bg-transparent text-transparent"
+                <p className="text-[11px] text-slate-400 mb-3">
+                  All accounts are registered to {PAYMENT_ACCOUNT_HOLDER}.
+                </p>
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+                  {PAYMENT_ACCOUNTS.map((account) => {
+                    const isSelected = method === account.name;
+                    return (
+                      <button
+                        key={account.name}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setMethod(account.name)}
+                        className={`flex min-w-0 items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                          isSelected
+                            ? "border-white/40 bg-white/[0.09] shadow-[0_0_22px_rgba(255,255,255,0.08)]"
+                            : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
                         }`}
                       >
-                        <Check size={13} strokeWidth={3} className="text-white stroke-white" />
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Option 2: NayaPay */}
-                  <motion.div
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setMethod("NayaPay")}
-                    className={`relative cursor-pointer rounded-2xl p-4 transition-all duration-200 select-none border ${
-                      method === "NayaPay"
-                        ? "border-cyan-400/80 bg-gradient-to-br from-teal-950/70 via-cyan-950/50 to-black/60 shadow-[0_0_28px_rgba(6,182,212,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]"
-                        : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/20"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl font-bold text-white transition-all ${
-                            method === "NayaPay"
-                              ? "bg-gradient-to-br from-teal-400 to-cyan-600 shadow-lg shadow-cyan-500/40 border border-cyan-300/40"
-                              : "bg-white/[0.08] text-white border border-white/10"
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                            style={{
+                              color: account.color,
+                              backgroundColor: `${account.color}20`,
+                              borderColor: `${account.color}55`,
+                            }}
+                          >
+                            <Wallet size={19} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-bold text-white">
+                              {account.name}
+                            </span>
+                            <span className="block truncate text-[11px] text-slate-400">
+                              {PAYMENT_ACCOUNT_HOLDER}
+                            </span>
+                          </span>
+                        </span>
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            isSelected
+                              ? "border-emerald-400 bg-emerald-500"
+                              : "border-white/20"
                           }`}
                         >
-                          <Smartphone size={20} className="text-white stroke-white" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-extrabold text-white tracking-tight">
-                              NayaPay
-                            </span>
-                            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                              Wallet
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Digital App & QR
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Selection check pill */}
-                      <div
-                        className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all ${
-                          method === "NayaPay"
-                            ? "border-teal-400 bg-teal-500 text-white shadow-[0_0_10px_#14b8a6]"
-                            : "border-white/20 bg-transparent text-transparent"
-                        }`}
-                      >
-                        <Check size={13} strokeWidth={3} className="text-white stroke-white" />
-                      </div>
-                    </div>
-                  </motion.div>
+                          {isSelected && <Check size={12} strokeWidth={3} />}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -565,7 +500,7 @@ export default function PaymentCollection() {
               {/* Field D: Submit Button */}
               <motion.button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || collectionLoading}
                 whileHover={{ scale: 1.015, y: -1 }}
                 whileTap={{ scale: 0.985 }}
                 className="group relative flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 py-4 text-base font-extrabold text-white shadow-xl shadow-teal-950/80 border border-teal-300/40 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 active:shadow-md transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
@@ -580,7 +515,7 @@ export default function PaymentCollection() {
           </div>
         </motion.div>
 
-        {/* ── Payment Collection Overview (3 Animated Statistic Cards) ── */}
+        {/* ── Collection Overview and Four-Account Donut Chart ── */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -597,97 +532,56 @@ export default function PaymentCollection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* Stat Card 1: Total Collected */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              className="card-smooth p-5 flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="flex items-center justify-between text-muted mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Total Collected
-                </span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-white border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
-                  <Coins size={18} className="text-white stroke-white" />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-1">
+              <motion.div
+                whileHover={{ y: -3 }}
+                className="card-smooth p-5 flex flex-col justify-between relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Total Collected
+                  </span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+                    <Coins size={18} />
+                  </div>
                 </div>
-              </div>
-
-              <div className="mt-2">
-                <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  PKR {stats.total.toLocaleString()}
-                </p>
-                <p className="text-[11px] text-emerald-400 font-medium mt-1 flex items-center gap-1">
-                  <ShieldCheck size={12} className="text-white stroke-white" />
-                  <span>Cumulative sum across all methods</span>
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Stat Card 2: Total Transactions */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              className="card-smooth p-5 flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="flex items-center justify-between text-muted mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Total Transactions
-                </span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 text-white border border-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]">
-                  <Receipt size={18} className="text-white stroke-white" />
+                <div className="mt-2 min-w-0">
+                  <p className="break-words text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    PKR {stats.total.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-emerald-400 font-medium mt-1 flex items-center gap-1">
+                    <ShieldCheck size={12} />
+                    <span>Cumulative sum across all records</span>
+                  </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="mt-2">
-                <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {stats.count}{" "}
-                  <span className="text-sm font-normal text-slate-400">Entries</span>
-                </p>
-                <p className="text-[11px] text-purple-300 font-medium mt-1 flex items-center gap-1">
-                  <span>Verified payment submissions</span>
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Stat Card 3: UBL / NayaPay Breakdown */}
-            <motion.div
-              whileHover={{ y: -3 }}
-              className="card-smooth p-5 flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="flex items-center justify-between text-muted mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  UBL / NayaPay Split
-                </span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-white border border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
-                  <Percent size={18} className="text-white stroke-white" />
+              <motion.div
+                whileHover={{ y: -3 }}
+                className="card-smooth p-5 flex flex-col justify-between relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Total Transactions
+                  </span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/30 shadow-[0_0_12px_rgba(168,85,247,0.2)]">
+                    <Receipt size={18} />
+                  </div>
                 </div>
-              </div>
-
-              <div className="mt-2">
-                <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                  <span className="text-blue-400">UBL: PKR {stats.ublTotal.toLocaleString()}</span>
-                  <span className="text-teal-400">NayaPay: PKR {stats.nayapayTotal.toLocaleString()}</span>
+                <div className="mt-2">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    {stats.count}{" "}
+                    <span className="text-sm font-normal text-slate-400">Entries</span>
+                  </p>
+                  <p className="text-[11px] text-purple-300 font-medium mt-1">
+                    Verified payment submissions
+                  </p>
                 </div>
+              </motion.div>
+            </div>
 
-                {/* Dual-color Progress Split */}
-                <div className="h-2 w-full overflow-hidden rounded-full bg-black/60 border border-white/10 flex">
-                  <div
-                    style={{ width: `${stats.ublPercent}%` }}
-                    className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] transition-all duration-500"
-                    title={`UBL: ${stats.ublPercent}%`}
-                  />
-                  <div
-                    style={{ width: `${stats.nayapayPercent}%` }}
-                    className="h-full bg-gradient-to-r from-teal-400 to-cyan-500 shadow-[0_0_8px_rgba(20,184,166,0.8)] transition-all duration-500"
-                    title={`NayaPay: ${stats.nayapayPercent}%`}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
-                  <span>{stats.ublPercent}% UBL</span>
-                  <span>{stats.nayapayPercent}% NayaPay</span>
-                </div>
-              </div>
-            </motion.div>
+            <PaymentAccountChart records={records} />
           </div>
         </motion.div>
 
@@ -707,9 +601,7 @@ export default function PaymentCollection() {
                   {filteredRecords.length}
                 </span>
               </h3>
-              <p className="text-xs text-muted mt-0.5">
-                Saved securely in browser local storage
-              </p>
+              <p className="text-xs text-muted mt-0.5">Shared securely with all circle members</p>
             </div>
 
             {/* Search Input */}
@@ -728,7 +620,11 @@ export default function PaymentCollection() {
             </div>
           </div>
 
-          {filteredRecords.length === 0 ? (
+          {collectionLoading ? (
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-slate-400">
+              Loading shared payment records...
+            </div>
+          ) : filteredRecords.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04] text-white border border-white/10 mb-3">
                 <Receipt size={24} className="text-white stroke-white" />
@@ -757,7 +653,12 @@ export default function PaymentCollection() {
                     </thead>
                     <tbody>
                       <AnimatePresence>
-                        {filteredRecords.map((r) => (
+                        {filteredRecords.map((r) => {
+                          const account = PAYMENT_ACCOUNTS.find(
+                            (item) => item.name === r.method
+                          );
+                          const accountColor = account?.color ?? "#94a3b8";
+                          return (
                           <motion.tr
                             key={r.id}
                             initial={{ opacity: 0, x: -10 }}
@@ -785,17 +686,19 @@ export default function PaymentCollection() {
 
                             {/* Payment Method Badge */}
                             <td>
-                              {r.method === "UBL" ? (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/40 bg-blue-950/50 px-3 py-1 text-xs font-semibold text-blue-300 shadow-[0_0_10px_rgba(59,130,246,0.15)]">
-                                  <Building2 size={12} className="text-white stroke-white" />
-                                  <span>UBL Bank</span>
+                              <span
+                                className="inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+                                style={{
+                                  color: accountColor,
+                                  borderColor: `${accountColor}66`,
+                                  backgroundColor: `${accountColor}18`,
+                                }}
+                              >
+                                <Wallet size={12} />
+                                <span className="truncate">
+                                  {account ? account.name : `${r.method} (legacy)`}
                                 </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-950/50 px-3 py-1 text-xs font-semibold text-teal-300 shadow-[0_0_10px_rgba(20,184,166,0.15)]">
-                                  <Smartphone size={12} className="text-white stroke-white" />
-                                  <span>NayaPay Wallet</span>
-                                </span>
-                              )}
+                              </span>
                             </td>
 
                             {/* Amount */}
@@ -822,7 +725,8 @@ export default function PaymentCollection() {
                               </button>
                             </td>
                           </motion.tr>
-                        ))}
+                          );
+                        })}
                       </AnimatePresence>
                     </tbody>
                   </table>
@@ -832,7 +736,12 @@ export default function PaymentCollection() {
               {/* Mobile Card List View */}
               <div className="grid gap-3 md:hidden">
                 <AnimatePresence>
-                  {filteredRecords.map((r) => (
+                  {filteredRecords.map((r) => {
+                    const account = PAYMENT_ACCOUNTS.find(
+                      (item) => item.name === r.method
+                    );
+                    const accountColor = account?.color ?? "#94a3b8";
+                    return (
                     <motion.div
                       key={r.id}
                       initial={{ opacity: 0, y: 10 }}
@@ -841,20 +750,20 @@ export default function PaymentCollection() {
                       className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5 backdrop-blur-md"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-bold text-white text-base">{r.name}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            {r.method === "UBL" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/40 bg-blue-950/50 px-2 py-0.5 text-[10px] font-semibold text-blue-300">
-                                <Building2 size={10} className="text-white stroke-white" />
-                                <span>UBL</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/40 bg-teal-950/50 px-2 py-0.5 text-[10px] font-semibold text-teal-300">
-                                <Smartphone size={10} className="text-white stroke-white" />
-                                <span>NayaPay</span>
-                              </span>
-                            )}
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                              style={{
+                                color: accountColor,
+                                borderColor: `${accountColor}66`,
+                                backgroundColor: `${accountColor}18`,
+                              }}
+                            >
+                              <Wallet size={10} />
+                              <span>{account ? account.name : `${r.method} (legacy)`}</span>
+                            </span>
                             <span className="text-xs text-slate-400">
                               {r.formattedDate} · {r.formattedTime}
                             </span>
@@ -876,7 +785,8 @@ export default function PaymentCollection() {
                         </span>
                       </div>
                     </motion.div>
-                  ))}
+                    );
+                  })}
                 </AnimatePresence>
               </div>
             </>

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight, Shield, User, Receipt } from "lucide-react";
-import { fetchDashboard } from "../api.js";
+import { fetchDashboard, fetchPaymentCollection } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
+import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
@@ -13,6 +14,9 @@ export default function Dashboard() {
   const { isAdmin } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [paymentRecords, setPaymentRecords] = useState([]);
+  const [paymentRecordsLoading, setPaymentRecordsLoading] = useState(!isAdmin);
+  const [paymentRecordsError, setPaymentRecordsError] = useState("");
   const base = isAdmin ? "/admin" : "/member";
 
   useEffect(() => {
@@ -21,6 +25,22 @@ export default function Dashboard() {
       .catch((err) => push(err.message, "error"))
       .finally(() => setLoading(false));
   }, [push]);
+
+  useEffect(() => {
+    if (isAdmin) return;
+    fetchPaymentCollection()
+      .then((response) => {
+        if (!Array.isArray(response.records)) {
+          throw new Error("The shared payment service returned an invalid record list.");
+        }
+        setPaymentRecords(response.records);
+      })
+      .catch((err) => {
+        setPaymentRecordsError(err.message);
+        push(err.message, "error");
+      })
+      .finally(() => setPaymentRecordsLoading(false));
+  }, [isAdmin, push]);
 
   if (loading) {
     return (
@@ -170,6 +190,22 @@ export default function Dashboard() {
           )}
         </article>
       </section>
+
+      {!isAdmin && (
+        <section>
+          {paymentRecordsLoading ? (
+            <div className="card-smooth p-6 text-center text-sm text-slate-400">
+              Loading read-only payment chart...
+            </div>
+          ) : paymentRecordsError ? (
+            <div className="card-smooth border-rose-500/30 p-5 text-sm text-rose-200">
+              Payment chart unavailable: {paymentRecordsError}
+            </div>
+          ) : (
+            <PaymentAccountChart records={paymentRecords} />
+          )}
+        </section>
+      )}
 
       {/* Member payment status */}
       <section className="card-smooth p-5">
