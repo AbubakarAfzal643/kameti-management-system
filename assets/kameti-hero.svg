@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1200" y2="370" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08111F"/>
+      <stop offset=".55" stop-color="#101A32"/>
+      <stop offset="1" stop-color="#11102C"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="110" y1="80" x2="700" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5EE7FF"/>
+      <stop offset=".52" stop-color="#8B7CFF"/>
+      <stop offset="1" stop-color="#FF73C8"/>
+    </linearGradient>
+    <linearGradient id="line" x1="70" y1="0" x2="1120" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5EE7FF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8B7CFF" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FF73C8" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#91A7D8" stroke-opacity=".09"/>
+    </pattern>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 240 -400 0 980 110)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#725EFF" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#725EFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="790" y="0" width="410" height="370" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="370" rx="28" fill="url(#background)"/>
+  <rect width="1200" height="370" rx="28" fill="url(#grid)"/>
+  <rect width="1200" height="370" rx="28" fill="url(#glow)"/>
+  <g filter="url(#softGlow)" opacity=".55">
+    <circle cx="995" cy="178" r="118" fill="#795FFF"/>
+  </g>
+  <path d="M0 308H1200" stroke="url(#line)"/>
+  <path d="M0 310H1200" stroke="#A3B4D8" stroke-opacity=".08"/>
+
+  <g opacity=".95">
+    <circle cx="973" cy="170" r="111" stroke="#7788B7" stroke-opacity=".2"/>
+    <circle cx="973" cy="170" r="86" stroke="#A38BFF" stroke-opacity=".42" stroke-dasharray="3 9"/>
+    <circle cx="973" cy="170" r="60" stroke="url(#accent)" stroke-opacity=".62"/>
+    <circle cx="973" cy="170" r="38" fill="#121A35" stroke="#72E4FF" stroke-opacity=".75"/>
+    <path d="M973 72V105M973 235V268M875 170H908M1038 170H1071" stroke="#A5B6E9" stroke-opacity=".65"/>
+    <path d="M973 116V170L1008 148" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="973" cy="170" r="5" fill="#67E7FF"/>
+    <circle cx="1058" cy="137" r="4" fill="#FF73C8"/>
+    <circle cx="895" cy="218" r="3" fill="#67E7FF"/>
+    <circle cx="1020" cy="246" r="3" fill="#A38BFF"/>
+  </g>
+
+  <rect x="76" y="63" width="146" height="28" rx="14" fill="#182440" stroke="#7383B2" stroke-opacity=".4"/>
+  <circle cx="94" cy="77" r="4" fill="#65E6FF"/>
+  <text x="107" y="81" fill="#B8C6E8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="2">FINANCE, IN SYNC</text>
+
+  <text x="72" y="160" fill="#F4F7FF" font-family="Segoe UI, Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="1">KAMETI</text>
+  <text x="75" y="198" fill="#BFCBE8" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="4">MANAGEMENT SYSTEM</text>
+  <text x="76" y="242" fill="#AAB8D6" font-family="Segoe UI, Arial, sans-serif" font-size="15">Contributions, payout turns, and a clearer shared ledger.</text>
+
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1">
+    <rect x="76" y="274" width="120" height="30" rx="15" fill="#182440" stroke="#5EE7FF" stroke-opacity=".42"/>
+    <text x="94" y="293" fill="#A8F0FF">CONTRIBUTIONS</text>
+    <rect x="207" y="274" width="81" height="30" rx="15" fill="#182440" stroke="#A38BFF" stroke-opacity=".5"/>
+    <text x="225" y="293" fill="#D1C8FF">PAYOUTS</text>
+    <rect x="299" y="274" width="78" height="30" rx="15" fill="#182440" stroke="#FF73C8" stroke-opacity=".4"/>
+    <text x="317" y="293" fill="#FFC5E9">HISTORY</text>
+  </g>
+</svg>

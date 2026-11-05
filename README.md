@@ -1,59 +1,99 @@
-# Kameti Management System
+<div align="center">
+  <img src="assets/kameti-hero.svg" alt="Kameti Management System — a futuristic finance dashboard for managing contributions and payouts" width="100%">
 
-A simple register for **one** equal-contribution Kameti of about 10–15 members in Pakistan. It tracks members, monthly contributions, payout turns, and a combined history. There is no login and no payment gateway.
+  <br>
 
-**Use this only in a trusted, private environment.** Anyone who can open the website can read and change financial records. Do not deploy it on the public internet without access control.
+  <strong>A clear, reliable register for every contribution and payout.</strong>
 
-## Stack
+  <br><br>
 
-- Frontend: React, Vite, Tailwind CSS, Lucide icons
-- Backend: Node.js, Express
-- Database: MongoDB Atlas via Mongoose
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-UI-61DAFB?style=for-the-badge&logo=react&logoColor=101827" alt="React"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-Frontend-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"></a>
+  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Express-API-FFFFFF?style=for-the-badge&logo=express&logoColor=101827" alt="Express"></a>
+  <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB-Data-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas"></a>
 
-## Folder structure
+  <br><br>
 
-```
-client/   React dashboard
-server/   Express API, models, and seed script
-```
+  <a href="#-what-it-does">Explore features</a> &nbsp;·&nbsp;
+  <a href="#-get-started">Get started</a> &nbsp;·&nbsp;
+  <a href="#-api-at-a-glance">API</a>
+</div>
 
-## MongoDB Atlas setup
+<br>
+
+> [!WARNING]
+> **Private environment only.** There is no login or access control. Anyone who can open the website can read and change financial records. Do not expose it to the public internet.
+
+## ✦ What it does
+
+Designed for one equal-contribution Kameti of approximately 10–15 members in Pakistan. Keep member details, monthly contributions, payout turns, and their shared history in one place.
+
+| ◈ Configure | ◉ Coordinate | ◌ Keep track |
+| --- | --- | --- |
+| Set contribution amounts, dates, and payout options. | Manage members and assign turns, including a saved randomized draw. | Record payments and payouts, review the combined ledger, and export CSV. |
+
+### The flow
+
+`01  Configure` → `02  Add members` → `03  Set payout turns` → `04  Activate` → `05  Track contributions` → `06  Review history`
+
+Activation generates the monthly contribution and payout rows, then locks schedule settings so existing records are not rewritten. Marking a payout complete updates the register; it does **not** move money between bank accounts.
+
+<details>
+  <summary><strong>See the typical workflow</strong></summary>
+
+1. **Settings** — name the Kameti, set member count (2–15), monthly contribution, start date, due day, first payout date, and payout method.
+2. **Members** — add participants. Member numbers must be unique.
+3. **Payout schedule** — assign turns to members, or run a randomized draw. The result is saved on the server and is not silently rerun.
+4. **Activate** — generate monthly contribution and payout rows. Schedule fields lock after activation.
+5. **Contributions** — record or correct payments with a confirmation step. Statuses: pending, paid, overdue, and partially paid.
+6. **Payouts** — mark a turn completed in the register.
+7. **History** — search recorded contributions and completed payouts, then export the same data as CSV.
+
+</details>
+
+## ⌘ Get started
+
+### 1. Connect MongoDB Atlas
 
 1. Create a free cluster at [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Create a database user (Username / Password authentication) and save the password.
-3. Under **Network Access**, allow your current IP address (or a tight IP list). Do not use `0.0.0.0/0` unless you fully understand the risk.
-4. Click **Connect** → **Drivers** and copy the connection string.
+2. Create a database user with username/password authentication and save the password.
+3. Under **Network Access**, allow your current IP address (or a tight IP list). Avoid `0.0.0.0/0` unless you fully understand the risk.
+4. Select **Connect** → **Drivers** and copy the connection string.
 5. Replace the password placeholder and add a database name, for example:
 
-```
-mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/kameti?retryWrites=true&w=majority
-```
+   ```text
+   mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/kameti?retryWrites=true&w=majority
+   ```
 
-6. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` to that string.
+6. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`:
 
-```
-PORT=5000
-MONGODB_URI=your_mongodb_atlas_connection_string
-FRONTEND_URL=http://localhost:5173
-```
+   ```dotenv
+   PORT=5000
+   MONGODB_URI=your_mongodb_atlas_connection_string
+   FRONTEND_URL=http://localhost:5173
+   ```
 
 Optional frontend override (`client/.env`):
 
-```
+```dotenv
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Local Vite already proxies `/api` to port 5000, so `client/.env` is optional.
+Vite already proxies `/api` to port 5000 locally, so the frontend override is optional.
 
-## Install and run
+### 2. Install and run
 
-Use two terminals.
+Start the backend and frontend in **separate terminals**:
+
+**Backend**
 
 ```bash
 cd server
 npm install
 npm run dev
 ```
+
+**Frontend**
 
 ```bash
 cd client
@@ -63,6 +103,8 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 
+### 3. Optional commands
+
 Load 12 sample members and a few recorded payments:
 
 ```bash
@@ -70,55 +112,62 @@ cd server
 npm run seed
 ```
 
-Utility tests (no database required):
+Run utility tests (no database required):
 
 ```bash
 cd server
 npm test
 ```
 
-Production-style frontend build:
+Build the frontend for production:
 
 ```bash
 cd client
 npm run build
 ```
 
-## Typical workflow
+## ◇ Money, made clear
 
-1. **Settings** — name the Kameti, set member count (2–15), monthly contribution, start date, due day, first payout date, and payout method.
-2. **Members** — add participants. Member numbers must be unique.
-3. **Payout schedule** — assign turns on each member, or run a **randomized draw** (saved on the server; not silently rerun).
-4. **Activate** — generates monthly contribution rows and payout rows. Schedule fields then lock so paid records are not rewritten.
-5. **Contributions** — record or correct payments with a confirmation step. Statuses: pending, paid, overdue, partially paid.
-6. **Payouts** — mark a turn completed in the register. This does **not** move money between bank accounts.
-7. **History** — search recorded contributions and completed payouts, and export the same data as CSV.
+Money is stored as integer paisa (100 paisa = 1 PKR) and displayed as `Rs. 100,000`.
 
-Money is stored as integer paisa (1 PKR = 100 paisa) and shown as `Rs. 100,000`.
+**Expected monthly collection** = monthly contribution × number of members
 
-Expected monthly collection:
+This estimate assumes every required contribution is received in full.
 
-`Monthly contribution × number of members`
+## ⌘ API at a glance
 
-That figure assumes every required contribution is received in full.
-
-## API overview
-
-| Method | Path | Purpose |
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/api/dashboard` | Live totals and upcoming items |
-| GET/PUT | `/api/kameti` | Read or update the single Kameti |
-| POST | `/api/kameti/activate` | Lock config and generate schedules |
-| GET/POST | `/api/members` | List or add members |
-| PUT/DELETE | `/api/members/:id` | Edit or remove (draft only) |
-| POST | `/api/members/random-draw` | Persist a shuffled payout order |
-| GET | `/api/contributions` | Filterable installment list |
-| POST | `/api/contributions/:id/pay` | Record a payment |
-| GET | `/api/payouts` | Payout timeline |
-| POST | `/api/payouts/:id/complete` | Mark payout completed |
-| GET | `/api/history` | Combined ledger |
-| GET | `/api/history/export.csv` | CSV export |
+| `GET` | `/api/dashboard` | Live totals and upcoming items |
+| `GET` / `PUT` | `/api/kameti` | Read or update the single Kameti |
+| `POST` | `/api/kameti/activate` | Lock configuration and generate schedules |
+| `GET` / `POST` | `/api/members` | List or add members |
+| `PUT` / `DELETE` | `/api/members/:id` | Edit or remove members (draft only) |
+| `POST` | `/api/members/random-draw` | Save a shuffled payout order |
+| `GET` | `/api/contributions` | Filter installment records |
+| `POST` | `/api/contributions/:id/pay` | Record a payment |
+| `GET` | `/api/payouts` | View the payout timeline |
+| `POST` | `/api/payouts/:id/complete` | Mark a payout completed |
+| `GET` | `/api/history` | View the combined ledger |
+| `GET` | `/api/history/export.csv` | Export history as CSV |
 
-## Out of scope
+## ◈ Built with
 
-Authentication, multiple Kametis, member apps, invitations, SMS, WhatsApp, payment gateways, auction Kametis, and subscriptions are intentionally not included.
+- **Frontend:** React, Vite, Tailwind CSS, Lucide icons
+- **Backend:** Node.js, Express
+- **Database:** MongoDB Atlas via Mongoose
+
+```text
+client/   React dashboard
+server/   Express API, models, and seed script
+```
+
+## ⟡ Intentionally out of scope
+
+Authentication, multiple Kametis, member apps, invitations, SMS, WhatsApp, payment gateways, auction Kametis, and subscriptions.
+
+<br>
+
+<div align="center">
+  <sub>Built for clear records and calmer Kameti management.</sub>
+</div>
