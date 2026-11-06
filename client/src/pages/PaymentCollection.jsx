@@ -240,7 +240,7 @@ export default function PaymentCollection() {
   }
 
   return (
-    <div className="payment-collection-page relative min-h-screen pb-12 sm:pb-16">
+    <div className="payment-collection-page relative min-h-screen min-w-0 pb-12 sm:pb-16">
       <div className="relative z-10 space-y-6 sm:space-y-8">
         {/* ── Top Header with Animated Active Pill ── */}
         <motion.div
@@ -279,11 +279,11 @@ export default function PaymentCollection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="mx-auto max-w-2xl"
+          className="mx-auto w-full min-w-0"
         >
-          <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.09] via-white/[0.04] to-black/40 p-4 min-[400px]:p-6 sm:p-9 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-visible">
+          <div className="relative w-full min-w-0 rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.09] via-white/[0.04] to-black/40 p-4 sm:p-6 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-visible">
             {/* Form Title & Tag */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4 sm:mb-5">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                   <Sparkles size={12} className="text-white stroke-white" />
@@ -339,7 +339,7 @@ export default function PaymentCollection() {
               )}
             </AnimatePresence>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               {/* Field A: Person's Name via Custom Dropdown */}
               <div>
                 <CustomDropdown
@@ -376,7 +376,7 @@ export default function PaymentCollection() {
                 <p className="text-[11px] text-slate-400 mb-3">
                   All accounts are registered to {PAYMENT_ACCOUNT_HOLDER}.
                 </p>
-                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-3">
                   {PAYMENT_ACCOUNTS.map((account) => {
                     const isSelected = method === account.name;
                     return (
@@ -385,7 +385,7 @@ export default function PaymentCollection() {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setMethod(account.name)}
-                        className={`flex min-w-0 items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                        className={`flex min-w-0 items-center justify-between gap-2 rounded-2xl border p-2.5 text-left transition-all duration-200 sm:gap-3 sm:p-3 ${
                           isSelected
                             ? "border-white/40 bg-white/[0.09] shadow-[0_0_22px_rgba(255,255,255,0.08)]"
                             : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"
@@ -393,7 +393,7 @@ export default function PaymentCollection() {
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <span
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                             style={{
                               color: account.color,
                               backgroundColor: `${account.color}20`,
@@ -405,9 +405,6 @@ export default function PaymentCollection() {
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-bold text-white">
                               {account.name}
-                            </span>
-                            <span className="block truncate text-[11px] text-slate-400">
-                              {PAYMENT_ACCOUNT_HOLDER}
                             </span>
                           </span>
                         </span>
@@ -431,13 +428,13 @@ export default function PaymentCollection() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
                   How Much Money Did You Collect? <span className="text-rose-400">*</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3" role="radiogroup" aria-label="Payment amount">
+                <div className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-3 sm:gap-2.5" role="radiogroup" aria-label="Payment amount">
                   {PAYMENT_AMOUNTS.map((option) => {
                     const selected = amount === String(option);
                     return (
                       <label
                         key={option}
-                        className={`relative flex min-h-14 cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-emerald-400/40 ${
+                        className={`relative flex min-h-14 min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-emerald-400/40 sm:gap-2 sm:px-3.5 ${
                           selected
                             ? "border-emerald-400/60 bg-emerald-500/15 text-white shadow-[0_0_20px_rgba(16,185,129,0.18)]"
                             : "border-white/10 bg-black/35 text-slate-300 hover:border-white/25 hover:bg-white/[0.05]"
@@ -459,7 +456,7 @@ export default function PaymentCollection() {
                           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             Amount
                           </span>
-                          <span className="mt-0.5 block whitespace-nowrap text-base font-extrabold sm:text-lg">
+                          <span className="mt-0.5 block whitespace-nowrap text-sm font-extrabold sm:text-lg">
                             Rs. {option.toLocaleString()}
                           </span>
                         </span>
