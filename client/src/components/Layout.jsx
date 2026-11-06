@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation, useNavigate, Link } from "react-router-do
 import {
   LayoutDashboard,
   Users,
-  Wallet,
   CalendarCheck,
   History,
   Settings,
@@ -25,14 +24,12 @@ const TITLES = {
   "/admin/dashboard": "Admin Dashboard",
   "/admin/collection": "Payment Collection",
   "/admin/members": "Member Management",
-  "/admin/contributions": "Contribution Ledger",
   "/admin/payouts": "Payout Schedule & Draws",
   "/admin/history": "Audit History & Logs",
   "/admin/settings": "Circle Configuration",
 
   "/member/dashboard": "Member Dashboard",
   "/member/members": "Circle Members",
-  "/member/contributions": "Contribution Records",
   "/member/payouts": "Payout Schedule",
   "/member/history": "Payment History",
 };
@@ -40,6 +37,7 @@ const TITLES = {
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const [navigating, setNavigating] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { role, isAdmin, logout } = useAuth();
@@ -51,16 +49,25 @@ export default function Layout() {
     setNavigating(true);
     const timer = setTimeout(() => {
       setNavigating(false);
-    }, 320);
+    }, 120);
     return () => clearTimeout(timer);
   }, [location.pathname]);
+
+  useEffect(() => {
+    function updateScrollState() {
+      setIsScrolled(window.scrollY > 8);
+    }
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
 
   const navItems = isAdmin
     ? [
         { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { to: "/admin/collection", label: "Payment Collection", icon: Receipt },
         { to: "/admin/members", label: "Members", icon: Users },
-        { to: "/admin/contributions", label: "Contributions", icon: Wallet },
         { to: "/admin/payouts", label: "Payout Schedule", icon: CalendarCheck },
         { to: "/admin/history", label: "History", icon: History },
         { to: "/admin/settings", label: "Settings", icon: Settings },
@@ -68,7 +75,6 @@ export default function Layout() {
     : [
         { to: "/member/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { to: "/member/members", label: "Members", icon: Users },
-        { to: "/member/contributions", label: "Contributions", icon: Wallet },
         { to: "/member/payouts", label: "Payout Schedule", icon: CalendarCheck },
         { to: "/member/history", label: "History", icon: History },
       ];
@@ -79,25 +85,27 @@ export default function Layout() {
     navigate("/login", { replace: true });
   }
 
-  const SidebarContent = () => (
+  const SidebarContent = ({ showBrand = true }) => (
     <>
       {/* Brand & Logo with glowing glass pill */}
-      <div className="mb-7 flex items-center justify-between px-1">
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/25 border border-emerald-400/40 transition-transform duration-200 group-hover:scale-105">
-            <Coins size={20} strokeWidth={2.2} className="text-white stroke-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <p className="text-base font-bold tracking-tight text-white">Kameti</p>
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 status-dot-pulse" />
+      {showBrand && (
+        <div className="mb-7 flex items-center justify-between px-1">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/25 border border-emerald-400/40 transition-transform duration-200 group-hover:scale-105">
+              <Coins size={20} strokeWidth={2.2} className="text-white stroke-white" />
             </div>
-            <p className="text-[11px] font-medium text-muted">
-              {isAdmin ? "Admin Portal" : "Member Portal"}
-            </p>
-          </div>
-        </Link>
-      </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <p className="text-base font-bold tracking-tight text-white">Kameti</p>
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 status-dot-pulse" />
+              </div>
+              <p className="text-[11px] font-medium text-muted">
+                {isAdmin ? "Admin Portal" : "Member Portal"}
+              </p>
+            </div>
+          </Link>
+        </div>
+      )}
 
       {/* Role Indicator Banner in Sidebar (Dark Frosted Glass) */}
       <div
@@ -203,7 +211,7 @@ export default function Layout() {
                 <X size={16} className="text-white stroke-white" />
               </button>
             </div>
-            <SidebarContent />
+            <SidebarContent showBrand={false} />
           </div>
         </div>
       )}
@@ -211,7 +219,10 @@ export default function Layout() {
       {/* Main layout container */}
       <div className="lg:pl-64">
         {/* Sticky Header with Frosted Glass Effect */}
-        <header className="skeuo-topbar sticky top-0 z-30 border-b border-white/10 bg-[#080B12]/80 backdrop-blur-xl shadow-sm">
+        <header
+          className="skeuo-topbar sticky top-4 z-30 border-b border-white/10 bg-[#080B12]/80 backdrop-blur-xl shadow-sm"
+          data-scrolled={isScrolled}
+        >
           <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button

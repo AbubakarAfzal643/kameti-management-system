@@ -187,19 +187,19 @@ export default function Members() {
             {locked ? " · membership is locked after activation" : ""} · payment status for {getPaymentMonthLabel(selectedMonth)}
           </p>
         </div>
-        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+        <div className="grid w-full min-w-0 grid-cols-1 gap-2.5 sm:w-auto sm:grid-cols-[auto_minmax(12rem,16rem)_auto] sm:items-center">
           <PaymentMonthSelect value={selectedMonth} onChange={setSelectedMonth} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, number, phone"
-            className="input-clean sm:w-64"
+            className="input-clean w-full min-w-0 px-4 sm:w-64"
           />
           {isAdmin && (
             <button
               onClick={openCreate}
               disabled={locked || data.members.length >= data.memberLimit}
-              className="btn-primary-clean w-full sm:w-auto"
+              className="btn-primary-clean w-full whitespace-nowrap px-5 sm:w-auto"
             >
               Add member
             </button>

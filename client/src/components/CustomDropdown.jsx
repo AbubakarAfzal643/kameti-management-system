@@ -18,6 +18,7 @@ export default function CustomDropdown({
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
 
   // Close on outside click
   useEffect(() => {
@@ -67,6 +68,29 @@ export default function CustomDropdown({
     setSearchTerm("");
   }
 
+  function handleOptionKeyDown(event, index) {
+    const optionElements = dropdownRef.current?.querySelectorAll('[role="option"]');
+    if (!optionElements?.length) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = (index + direction + optionElements.length) % optionElements.length;
+      optionElements[nextIndex].focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      optionElements[event.key === "Home" ? 0 : optionElements.length - 1].focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleSelect(filteredOptions[index].value);
+      triggerRef.current?.focus();
+    }
+  }
+
   return (
     <div className={`relative w-full ${className}`} ref={dropdownRef}>
       {label && (
@@ -77,9 +101,22 @@ export default function CustomDropdown({
 
       {/* Dropdown Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(event) => {
+          if (isOpen && event.key === "Escape") {
+            event.preventDefault();
+            setIsOpen(false);
+          } else if (isOpen && event.key === "ArrowDown") {
+            event.preventDefault();
+            dropdownRef.current?.querySelector('[role="option"]')?.focus();
+          }
+        }}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-label={label || placeholder}
         className={`group relative flex w-full items-center justify-between rounded-2xl border bg-black/45 py-3.5 px-4 text-sm font-medium text-white shadow-inner transition-all duration-200 select-none backdrop-blur-xl ${
           isOpen
             ? "border-cyan-400 ring-2 ring-cyan-500/25 bg-black/70 shadow-[0_0_20px_rgba(6,182,212,0.2)]"
@@ -144,7 +181,7 @@ export default function CustomDropdown({
             )}
 
             {/* Scrollable list of options */}
-            <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
+            <div className="hide-scrollbar max-h-60 overflow-y-auto space-y-1 pr-1" role="listbox" aria-label={label || placeholder}>
               {filteredOptions.length === 0 ? (
                 <div className="p-4 text-center text-xs text-slate-400">
                   No matching options found
@@ -158,6 +195,10 @@ export default function CustomDropdown({
                       key={opt.value}
                       whileHover={{ x: 2 }}
                       onClick={() => handleSelect(opt.value)}
+                      onKeyDown={(event) => handleOptionKeyDown(event, filteredOptions.indexOf(opt))}
+                      role="option"
+                      aria-selected={isSelected}
+                      tabIndex={0}
                       className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs sm:text-sm cursor-pointer transition-all duration-150 ${
                         isSelected
                           ? "bg-gradient-to-r from-cyan-500/25 via-teal-500/15 to-transparent text-white font-bold border border-cyan-400/40 shadow-[0_0_12px_rgba(6,182,212,0.2)]"

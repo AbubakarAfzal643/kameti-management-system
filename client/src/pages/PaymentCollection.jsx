@@ -240,40 +240,7 @@ export default function PaymentCollection() {
   }
 
   return (
-    <div className="relative min-h-screen space-y-6 pb-12 sm:space-y-8 sm:pb-16">
-      {/* ── Futuristic Ambient Gradient Orbs in Background ── */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <motion.div
-          animate={{
-            x: [0, 40, -20, 0],
-            y: [0, -30, 20, 0],
-            scale: [1, 1.15, 0.95, 1],
-          }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full blur-[110px] opacity-25"
-          style={{ background: "radial-gradient(circle, #06B6D4 0%, rgba(6, 182, 212, 0) 70%)" }}
-        />
-        <motion.div
-          animate={{
-            x: [0, -35, 25, 0],
-            y: [0, 40, -30, 0],
-            scale: [1, 1.1, 0.9, 1],
-          }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/3 -right-24 w-[450px] h-[450px] rounded-full blur-[120px] opacity-20"
-          style={{ background: "radial-gradient(circle, #8B5CF6 0%, rgba(139, 92, 246, 0) 70%)" }}
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.15, 0.28, 0.15],
-          }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -bottom-32 left-1/3 w-[550px] h-[550px] rounded-full blur-[130px] opacity-20"
-          style={{ background: "radial-gradient(circle, #10B981 0%, rgba(16, 185, 129, 0) 70%)" }}
-        />
-      </div>
-
+    <div className="payment-collection-page relative min-h-screen pb-12 sm:pb-16">
       <div className="relative z-10 space-y-6 sm:space-y-8">
         {/* ── Top Header with Animated Active Pill ── */}
         <motion.div
@@ -300,15 +267,6 @@ export default function PaymentCollection() {
 
           <div className="flex flex-wrap items-center gap-3">
             <PaymentMonthSelect value={selectedMonth} onChange={setSelectedMonth} />
-            {/* Animated Status Pill */}
-            <div className="flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-950/40 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur-xl shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              </span>
-              <span>Collection Active</span>
-            </div>
-
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 border border-white/10 rounded-xl px-3 py-1.5 bg-white/[0.03] backdrop-blur-md">
               <Clock size={13} className="text-white stroke-white" />
               <span>Real-Time Sync</span>
@@ -324,9 +282,6 @@ export default function PaymentCollection() {
           className="mx-auto max-w-2xl"
         >
           <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.09] via-white/[0.04] to-black/40 p-4 min-[400px]:p-6 sm:p-9 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-visible">
-            {/* Subtle top specular glow line */}
-            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-75 rounded-t-3xl" />
-
             {/* Form Title & Tag */}
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -650,7 +605,8 @@ export default function PaymentCollection() {
             <div className="relative w-full sm:w-64">
               <Search
                 size={15}
-                className="payment-record-search-icon absolute left-3 top-1/2 -translate-y-1/2 text-white stroke-white pointer-events-none"
+                className="payment-record-search-icon absolute left-3 top-1/2 z-10 -translate-y-1/2 text-white stroke-white pointer-events-none"
+                aria-hidden="true"
               />
               <input
                 type="text"

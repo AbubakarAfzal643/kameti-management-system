@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, Banknote, CalendarClock, AlertCircle, UserCheck, Wallet, ArrowUpRight, Shield, User, Receipt } from "lucide-react";
+import { Users, Banknote, CalendarClock, UserCheck, Wallet, ArrowUpRight, Shield, User, Receipt } from "lucide-react";
 import { fetchDashboard, fetchPaymentCollection } from "../api.js";
-import { formatDate } from "../utils/format.js";
+import { formatDate, formatPkrFromPaisa } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
 import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
@@ -68,15 +68,28 @@ export default function Dashboard() {
     );
   }
 
-  const { summary, upcomingDeadlines, memberPaymentStatus, payoutPreview, kameti } = data;
+  const { summary, memberPaymentStatus, kameti } = data;
   const paidMemberIds = getPaidMemberIds(paymentRecords, selectedMonth);
   const monthPaymentRecords = paymentRecords.filter((record) => record.month === selectedMonth);
+  const totalPaidThisMonthPaisa = Math.round(monthPaymentRecords.reduce(
+    (total, record) => total + Number(record.amount || 0),
+    0
+  ) * 100);
+  const totalPaidThisMonthLabel = paymentRecordsLoading
+    ? "Loading..."
+    : paymentRecordsError
+      ? "Unavailable"
+      : formatPkrFromPaisa(totalPaidThisMonthPaisa);
+  const monthlyCollectionProgressPercent = paymentRecordsLoading || paymentRecordsError
+    ? 0
+    : summary.expectedMonthlyCollectionPaisa > 0
+      ? Math.min(100, Math.round((totalPaidThisMonthPaisa / summary.expectedMonthlyCollectionPaisa) * 100))
+      : 0;
   const cards = [
     { label: "Total members", value: summary.totalMembers, icon: Users, color: "text-white bg-emerald-500/15 border border-emerald-500/30" },
     { label: "Monthly contribution", value: summary.monthlyContributionLabel, icon: Banknote, color: "text-white bg-sky-500/15 border border-sky-500/30" },
     { label: "Expected monthly collection", value: summary.expectedMonthlyCollectionLabel, icon: Wallet, color: "text-white bg-indigo-500/15 border border-indigo-500/30" },
-    { label: "Received this cycle", value: summary.totalReceivedThisCycleLabel, icon: Banknote, color: "text-white bg-teal-500/15 border border-teal-500/30" },
-    { label: "Outstanding contributions", value: summary.outstandingLabel, icon: AlertCircle, color: "text-white bg-amber-500/15 border border-amber-500/30" },
+    { label: "Received this month", value: totalPaidThisMonthLabel, icon: Banknote, color: "text-white bg-teal-500/15 border border-teal-500/30" },
     { label: "Next payout recipient", value: summary.nextPayoutRecipient, icon: UserCheck, color: "text-white bg-emerald-500/15 border border-emerald-500/30" },
     { label: "Next payout date", value: formatDate(summary.nextPayoutDate), icon: CalendarClock, color: "text-white bg-purple-500/15 border border-purple-500/30" },
   ];
@@ -98,20 +111,32 @@ export default function Dashboard() {
             />
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div
+          className={
+            isAdmin
+              ? "grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-end"
+              : "flex flex-wrap gap-2.5"
+          }
+        >
           {isAdmin ? (
             <>
-              <Link to={`${base}/collection`} className="btn-primary-clean">
-                <Receipt size={15} />
+              <Link
+                to={`${base}/collection`}
+                className="btn-primary-clean h-10 w-full min-w-0 whitespace-nowrap px-1.5 text-[11px] sm:h-auto sm:w-auto sm:px-[1.15rem] sm:text-sm"
+              >
+                <Receipt size={15} className="hidden sm:block" />
                 <span>Payment Collection</span>
               </Link>
-              <Link to={`${base}/members`} className="btn-secondary-clean">
+              <Link
+                to={`${base}/members`}
+                className="btn-secondary-clean h-10 w-full min-w-0 whitespace-nowrap px-1.5 text-[11px] sm:h-auto sm:w-auto sm:px-4 sm:text-sm"
+              >
                 Add members
               </Link>
-              <Link to={`${base}/contributions`} className="btn-secondary-clean">
-                Record contribution
-              </Link>
-              <Link to={`${base}/payouts`} className="btn-secondary-clean">
+              <Link
+                to={`${base}/payouts`}
+                className="btn-secondary-clean h-10 w-full min-w-0 whitespace-nowrap px-1.5 text-[11px] sm:h-auto sm:w-auto sm:px-4 sm:text-sm"
+              >
                 View payouts
               </Link>
             </>
@@ -119,9 +144,6 @@ export default function Dashboard() {
             <>
               <Link to={`${base}/members`} className="btn-secondary-clean">
                 View members
-              </Link>
-              <Link to={`${base}/contributions`} className="btn-secondary-clean">
-                View contributions
               </Link>
               <Link to={`${base}/payouts`} className="btn-secondary-clean">
                 View payouts
@@ -141,65 +163,47 @@ export default function Dashboard() {
       )}
 
       {/* Stat cards grid */}
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
-          <article key={card.label} className="stat-card-clean group">
+          <article key={card.label} className="stat-card-clean group p-6 sm:p-7">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">{card.label}</span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${card.color} transition-transform duration-200 group-hover:scale-110 shadow-xs`}>
+              <span className="text-sm font-medium text-muted">{card.label}</span>
+              <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.color} transition-transform duration-200 group-hover:scale-110 shadow-xs`}>
                 <card.icon size={16} className="text-white stroke-white" />
               </div>
             </div>
-            <p className="mt-3 break-words text-xl font-bold tracking-tight text-white">
+            <p className="mt-4 break-words text-2xl font-bold tracking-tight text-white">
               {card.value}
             </p>
           </article>
         ))}
       </section>
 
-      {/* Progress + Deadlines */}
-      <section className="grid gap-5 lg:grid-cols-2">
-        {/* Progress card */}
+      {/* Collection progress */}
+      <section>
         <article className="card-smooth p-5">
           <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
             Collection progress
           </h2>
           <p className="mt-2 text-sm text-slate-200 font-semibold">
-            This month: <span className="text-emerald-400 font-bold">{summary.monthlyCollectedLabel}</span> of {summary.monthlyDueLabel}
+            This month: <span className="text-emerald-400 font-bold">{totalPaidThisMonthLabel}</span> of {summary.expectedMonthlyCollectionLabel}
           </p>
-          <div className="progress-track-clean mt-3">
+          <div
+            className="progress-track-clean mt-3"
+            role="progressbar"
+            aria-label="Monthly payment collection progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={monthlyCollectionProgressPercent}
+          >
             <div
-              className="progress-fill-clean"
-              style={{ width: `${summary.monthlyProgressPercent}%` }}
+              className="progress-fill-clean collection-progress-fill"
+              style={{ "--collection-progress": `${monthlyCollectionProgressPercent}%` }}
             />
           </div>
           <p className="mt-3 text-xs text-muted">
-            Full cycle received: <span className="font-semibold text-white">{summary.cycleProgressPercent}%</span> · {summary.totalReceivedThisCycleLabel}
+            <span className="font-semibold text-white">{monthlyCollectionProgressPercent}%</span> of expected monthly collection received
           </p>
-        </article>
-
-        {/* Deadlines card */}
-        <article className="card-smooth p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
-            Upcoming contribution deadlines
-          </h2>
-          {upcomingDeadlines.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">No outstanding installments.</p>
-          ) : (
-            <ul className="mt-3 divide-y divide-white/10">
-              {upcomingDeadlines.map((row) => (
-                <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-white">{row.memberName}</p>
-                    <p className="text-xs text-muted">
-                      Installment {row.installmentNumber} · due {formatDate(row.dueDate)}
-                    </p>
-                  </div>
-                  <StatusBadge status={row.status} />
-                </li>
-              ))}
-            </ul>
-          )}
         </article>
       </section>
 
@@ -307,38 +311,6 @@ export default function Dashboard() {
               ))}
             </div>
           </>
-        )}
-      </section>
-
-      {/* Payout schedule preview */}
-      <section className="card-smooth p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
-            Payout schedule preview
-          </h2>
-          <Link to={`${base}/payouts`} className="flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
-            Open full schedule <ArrowUpRight size={14} className="text-white stroke-white" />
-          </Link>
-        </div>
-
-        {payoutPreview.length === 0 ? (
-          <p className="text-sm text-muted">Activate the Kameti to generate payout turns.</p>
-        ) : (
-          <ol className="divide-y divide-white/10">
-            {payoutPreview.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <div>
-                  <p className="font-semibold text-white">
-                    Turn {p.turnNumber} · {p.memberName}
-                  </p>
-                  <p className="text-xs text-muted">
-                    {formatDate(p.scheduledDate)} · <span className="font-medium text-slate-200">{p.expectedAmountLabel}</span>
-                  </p>
-                </div>
-                <StatusBadge status={p.status} />
-              </li>
-            ))}
-          </ol>
         )}
       </section>
     </div>

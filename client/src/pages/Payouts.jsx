@@ -115,16 +115,16 @@ export default function Payouts() {
       </div>
 
       {isAdmin && draft ? (
-        <div className="flex flex-wrap gap-2.5">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
           <button
             onClick={() => setConfirm({ type: "draw" })}
-            className="btn-primary-clean"
+            className="btn-primary-clean h-10 w-full min-w-0 whitespace-nowrap px-2 text-[10px] sm:h-auto sm:w-auto sm:px-[1.15rem] sm:text-sm"
           >
             {data.randomDrawCompleted ? "Draw already saved" : "Generate randomized draw"}
           </button>
           <button
             onClick={() => setConfirm({ type: "clear" })}
-            className="btn-secondary-clean"
+            className="btn-secondary-clean h-10 w-full min-w-0 whitespace-nowrap px-2 text-[10px] sm:h-auto sm:w-auto sm:px-4 sm:text-sm"
           >
             Clear payout order
           </button>

@@ -39,7 +39,7 @@ export default function Landing() {
   return (
     <div className="landing-page min-h-screen bg-canvas text-ink selection:bg-teal-500 selection:text-white">
       <header className="landing-header fixed left-1/2 top-3 z-10 -translate-x-1/2 border border-white/15">
-        <div className="landing-header-inner flex h-full items-center justify-between gap-5 px-3 sm:gap-16 sm:px-4">
+        <div className="landing-header-inner flex h-full items-center justify-between gap-3 px-4 sm:gap-8 sm:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="Kameti home">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-[#6CA6A4]/20 text-[#A7C7C1]">
               <Coins size={21} strokeWidth={2} />

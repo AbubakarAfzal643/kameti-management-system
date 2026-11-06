@@ -7,7 +7,6 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import PaymentCollection from "./pages/PaymentCollection.jsx";
 import Members from "./pages/Members.jsx";
-import Contributions from "./pages/Contributions.jsx";
 import Payouts from "./pages/Payouts.jsx";
 import History from "./pages/History.jsx";
 import Settings from "./pages/Settings.jsx";
@@ -74,7 +73,7 @@ export default function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="collection" element={<PaymentCollection />} />
           <Route path="members" element={<Members />} />
-          <Route path="contributions" element={<Contributions />} />
+          <Route path="contributions" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="payouts" element={<Payouts />} />
           <Route path="history" element={<History />} />
           <Route path="settings" element={<Settings />} />
@@ -87,7 +86,7 @@ export default function App() {
           <Route index element={<Navigate to="/member/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="members" element={<Members />} />
-          <Route path="contributions" element={<Contributions />} />
+          <Route path="contributions" element={<Navigate to="/member/dashboard" replace />} />
           <Route path="payouts" element={<Payouts />} />
           <Route path="history" element={<History />} />
           {/* Members trying to hit collection or settings get redirected to member dashboard */}
@@ -100,7 +99,7 @@ export default function App() {
       <Route path="/dashboard" element={<LegacyRedirect subpath="dashboard" />} />
       <Route path="/collection" element={<LegacyRedirect subpath="collection" />} />
       <Route path="/members" element={<LegacyRedirect subpath="members" />} />
-      <Route path="/contributions" element={<LegacyRedirect subpath="contributions" />} />
+      <Route path="/contributions" element={<LegacyRedirect subpath="dashboard" />} />
       <Route path="/payouts" element={<LegacyRedirect subpath="payouts" />} />
       <Route path="/history" element={<LegacyRedirect subpath="history" />} />
       <Route path="/settings" element={<LegacyRedirect subpath="settings" />} />
