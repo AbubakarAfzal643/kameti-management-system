@@ -20,6 +20,9 @@ import { useToast } from "../context/ToastContext.jsx";
 import { ConfirmDialog } from "../components/Modal.jsx";
 import CustomDropdown from "../components/CustomDropdown.jsx";
 import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
+import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
+import StatusBadge from "../components/StatusBadge.jsx";
+import { usePaymentMonth } from "../context/PaymentMonthContext.jsx";
 import {
   createPaymentCollectionRecord,
   deletePaymentCollectionRecord,
@@ -31,23 +34,13 @@ import {
   PAYMENT_ACCOUNT_HOLDER,
   PAYMENT_ACCOUNTS,
   PAYMENT_COLLECTION_STORAGE_KEY,
+  PAYMENT_AMOUNTS,
 } from "../utils/paymentCollection.js";
-
-const DEFAULT_MEMBERS = [
-  "Muhammad Ali",
-  "Fatima Noor",
-  "Zainab Tariq",
-  "Usman Ahmed",
-  "Ayesha Khan",
-  "Bilal Hassan",
-  "Hamza Rauf",
-  "Sana Malik",
-  "Omer Farooq",
-  "Maryam Siddiqui",
-];
+import { getPaidMemberIds, getPaymentMonthLabel } from "../utils/paymentMonths.js";
 
 export default function PaymentCollection() {
   const { push } = useToast();
+  const { selectedMonth, setSelectedMonth } = usePaymentMonth();
 
   // Circle members state from API
   const [members, setMembers] = useState([]);
@@ -59,14 +52,15 @@ export default function PaymentCollection() {
   useEffect(() => {
     fetchMembers()
       .then((res) => {
-        if (res?.members && Array.isArray(res.members) && res.members.length > 0) {
+        if (res?.members && Array.isArray(res.members)) {
           setMembers(res.members);
         }
       })
       .catch((err) => {
-        console.warn("Could not load circle members from API, using default list:", err);
+        setErrorMsg(`Could not load registered members: ${err.message}`);
+        push(err.message, "error");
       });
-  }, []);
+  }, [push]);
 
   useEffect(() => {
     async function loadCollection() {
@@ -114,30 +108,10 @@ export default function PaymentCollection() {
     loadCollection();
   }, [push]);
 
-  // Format member options for custom dropdown
-  const memberOptions = useMemo(() => {
-    if (members.length > 0) {
-      return members.map((m) => ({
-        value: m.fullName,
-        label: m.fullName,
-        subtitle: m.memberNumber
-          ? `Member #${m.memberNumber}${m.payoutTurn ? ` · Turn ${m.payoutTurn}` : ""}`
-          : undefined,
-        icon: User,
-      }));
-    }
-    return DEFAULT_MEMBERS.map((name, idx) => ({
-      value: name,
-      label: name,
-      subtitle: `Member #${idx + 1}`,
-      icon: User,
-    }));
-  }, [members]);
-
   // Form states
   const [name, setName] = useState("");
   const [method, setMethod] = useState("NayaPay");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(String(PAYMENT_AMOUNTS[2]));
   const [reference, setReference] = useState("");
   const [successBanner, setSuccessBanner] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -146,40 +120,68 @@ export default function PaymentCollection() {
   const [search, setSearch] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  // Statistics calculation
+  const paidMemberIds = useMemo(() => getPaidMemberIds(records, selectedMonth), [records, selectedMonth]);
+  const memberOptions = useMemo(
+    () =>
+      members
+        .filter((member) => !paidMemberIds.has(String(member.id)))
+        .map((member) => ({
+          value: String(member.id),
+          label: member.fullName,
+          subtitle: member.memberNumber
+            ? `Member #${member.memberNumber}${member.payoutTurn ? ` · Turn ${member.payoutTurn}` : ""}`
+            : undefined,
+          icon: User,
+        })),
+    [members, paidMemberIds]
+  );
+  const monthRecords = useMemo(
+    () => records.filter((record) => record.month === selectedMonth),
+    [records, selectedMonth]
+  );
+  const displayRecords = useMemo(
+    () => records.filter((record) => record.month === selectedMonth || !record.month),
+    [records, selectedMonth]
+  );
+
+  useEffect(() => {
+    setName("");
+  }, [selectedMonth]);
+
   const stats = useMemo(() => {
-    const total = records.reduce((acc, r) => acc + Number(r.amount || 0), 0);
-    const count = records.length;
+    const total = monthRecords.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+    const count = monthRecords.length;
 
     return { total, count };
-  }, [records]);
+  }, [monthRecords]);
 
-  // Filtered records
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return records;
-    return records.filter(
+    if (!q) return displayRecords;
+    return displayRecords.filter(
       (r) =>
         r.name.toLowerCase().includes(q) ||
         r.method.toLowerCase().includes(q) ||
         String(r.amount).includes(q)
     );
-  }, [records, search]);
+  }, [displayRecords, search]);
 
   // Handle Form Submission
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMsg("");
 
-    const trimmedName = name.trim();
-    if (!trimmedName) {
+    const selectedMember = members.find((member) => String(member.id) === name);
+    if (!selectedMember) {
       setErrorMsg("Please select the person who paid the Kameti from the dropdown.");
+      push("Please select a registered member.", "error");
       return;
     }
 
     const numAmount = Number(amount);
-    if (!amount || isNaN(numAmount) || numAmount <= 0) {
-      setErrorMsg("Please enter a valid positive amount in PKR.");
+    if (!PAYMENT_AMOUNTS.includes(numAmount)) {
+      setErrorMsg("Please choose one of the available payment amounts.");
+      push("Please choose one of the available payment amounts.", "error");
       return;
     }
 
@@ -192,25 +194,27 @@ export default function PaymentCollection() {
 
     try {
       const { record: newRecord } = await createPaymentCollectionRecord({
-        name: trimmedName,
+        memberId: String(selectedMember.id),
+        month: selectedMonth,
+        name: selectedMember.fullName,
         method,
         amount: numAmount,
         reference: reference.trim(),
       });
       setRecords((prev) => [newRecord, ...prev]);
       setSuccessBanner({
-        name: trimmedName,
+        name: selectedMember.fullName,
         amount: numAmount,
         method,
       });
 
       // Clear form
       setName("");
-      setAmount("");
+      setAmount(String(PAYMENT_AMOUNTS[2]));
       setReference("");
       setIsSubmitting(false);
 
-      push(`Payment of PKR ${numAmount.toLocaleString()} recorded for ${trimmedName}`, "success");
+      push(`Payment of Rs. ${numAmount.toLocaleString()} recorded for ${selectedMember.fullName}`, "success");
 
       setTimeout(() => {
         setSuccessBanner(null);
@@ -294,7 +298,8 @@ export default function PaymentCollection() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <PaymentMonthSelect value={selectedMonth} onChange={setSelectedMonth} />
             {/* Animated Status Pill */}
             <div className="flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-950/40 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur-xl shadow-[0_0_15px_rgba(16,185,129,0.2)]">
               <span className="relative flex h-2 w-2">
@@ -396,6 +401,16 @@ export default function PaymentCollection() {
                   searchable={true}
                   excludeSelected
                 />
+                {members.length === 0 && !collectionLoading && (
+                  <p className="mt-2 text-xs text-amber-300">
+                    Add registered members before recording a payment.
+                  </p>
+                )}
+                {members.length > 0 && memberOptions.length === 0 && (
+                  <p className="mt-2 text-xs text-emerald-300">
+                    All registered members have paid for {getPaymentMonthLabel(selectedMonth)}.
+                  </p>
+                )}
               </div>
 
               {/* Field B: Payment account */}
@@ -456,30 +471,55 @@ export default function PaymentCollection() {
                 </div>
               </div>
 
-              {/* Field C: Amount Collected (Quick Add section completely removed) */}
+              {/* Field C: Fixed payment amount */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
                   How Much Money Did You Collect? <span className="text-rose-400">*</span>
                 </label>
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                    <span className="rounded-lg bg-emerald-500/20 border border-emerald-400/40 px-2 py-1 text-xs font-extrabold text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.3)]">
-                      PKR
-                    </span>
-                  </div>
-                  <input
-                    type="number"
-                    min="1"
-                    step="any"
-                    required
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
-                      if (errorMsg) setErrorMsg("");
-                    }}
-                    placeholder="Enter amount in PKR (e.g. 15000)"
-                    className="w-full rounded-2xl border border-white/15 bg-black/45 py-3.5 pl-20 pr-4 text-xl sm:text-2xl font-bold text-white placeholder-slate-500 shadow-inner transition-all duration-200 focus:border-emerald-400 focus:bg-black/65 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-                  />
+                <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3" role="radiogroup" aria-label="Payment amount">
+                  {PAYMENT_AMOUNTS.map((option) => {
+                    const selected = amount === String(option);
+                    return (
+                      <label
+                        key={option}
+                        className={`relative flex min-h-14 cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-emerald-400/40 ${
+                          selected
+                            ? "border-emerald-400/60 bg-emerald-500/15 text-white shadow-[0_0_20px_rgba(16,185,129,0.18)]"
+                            : "border-white/10 bg-black/35 text-slate-300 hover:border-white/25 hover:bg-white/[0.05]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="payment-amount"
+                          value={option}
+                          checked={selected}
+                          onChange={(event) => {
+                            setAmount(event.target.value);
+                            if (errorMsg) setErrorMsg("");
+                          }}
+                          required
+                          className="sr-only"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Amount
+                          </span>
+                          <span className="mt-0.5 block whitespace-nowrap text-base font-extrabold sm:text-lg">
+                            Rs. {option.toLocaleString()}
+                          </span>
+                        </span>
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                            selected
+                              ? "border-emerald-300 bg-emerald-400 text-emerald-950"
+                              : "border-white/25 bg-black/20 text-transparent"
+                          }`}
+                        >
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -500,10 +540,10 @@ export default function PaymentCollection() {
               {/* Field D: Submit Button */}
               <motion.button
                 type="submit"
-                disabled={isSubmitting || collectionLoading}
+                disabled={isSubmitting || collectionLoading || members.length === 0 || memberOptions.length === 0}
                 whileHover={{ scale: 1.015, y: -1 }}
                 whileTap={{ scale: 0.985 }}
-                className="group relative flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 py-4 text-base font-extrabold text-white shadow-xl shadow-teal-950/80 border border-teal-300/40 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 active:shadow-md transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="record-payment-button group relative flex w-full items-center justify-center gap-2.5 rounded-2xl py-4 text-base font-extrabold text-white transition-all duration-200 disabled:cursor-not-allowed"
               >
                 <span>Record Payment</span>
                 <ArrowRight
@@ -552,7 +592,7 @@ export default function PaymentCollection() {
                   </p>
                   <p className="text-[11px] text-emerald-400 font-medium mt-1 flex items-center gap-1">
                     <ShieldCheck size={12} />
-                    <span>Cumulative sum across all records</span>
+                    <span>Collected for {getPaymentMonthLabel(selectedMonth)}</span>
                   </p>
                 </div>
               </motion.div>
@@ -581,7 +621,7 @@ export default function PaymentCollection() {
               </motion.div>
             </div>
 
-            <PaymentAccountChart records={records} />
+            <PaymentAccountChart records={monthRecords} />
           </div>
         </motion.div>
 
@@ -601,14 +641,16 @@ export default function PaymentCollection() {
                   {filteredRecords.length}
                 </span>
               </h3>
-              <p className="text-xs text-muted mt-0.5">Shared securely with all circle members</p>
+              <p className="text-xs text-muted mt-0.5">
+                {getPaymentMonthLabel(selectedMonth)} payments · older records without a month remain visible as unassigned
+              </p>
             </div>
 
             {/* Search Input */}
             <div className="relative w-full sm:w-64">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-white stroke-white pointer-events-none"
+                className="payment-record-search-icon absolute left-3 top-1/2 -translate-y-1/2 text-white stroke-white pointer-events-none"
               />
               <input
                 type="text"
@@ -674,7 +716,15 @@ export default function PaymentCollection() {
                                   {r.name.slice(0, 2).toUpperCase()}
                                 </div>
                                 <div>
-                                  <span className="font-bold">{r.name}</span>
+                                  <span className="inline-flex flex-wrap items-center gap-2 font-bold">
+                                    {r.name}
+                                    {r.month === selectedMonth && r.memberId ? (
+                                      <StatusBadge status="paid" />
+                                    ) : null}
+                                  </span>
+                                  <p className="text-[10px] font-medium text-cyan-300">
+                                    {getPaymentMonthLabel(r.month)}
+                                  </p>
                                   {r.reference && (
                                     <p className="text-[11px] text-slate-400 font-normal">
                                       {r.reference}
@@ -751,7 +801,15 @@ export default function PaymentCollection() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-bold text-white text-base">{r.name}</p>
+                          <p className="flex flex-wrap items-center gap-2 font-bold text-white text-base">
+                            {r.name}
+                            {r.month === selectedMonth && r.memberId ? (
+                              <StatusBadge status="paid" />
+                            ) : null}
+                          </p>
+                          <p className="text-[10px] font-medium text-cyan-300">
+                            {getPaymentMonthLabel(r.month)}
+                          </p>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
                             <span
                               className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"

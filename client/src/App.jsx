@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
@@ -20,6 +21,46 @@ function LegacyRedirect({ subpath = "dashboard" }) {
 }
 
 export default function App() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+    let animationFrame = 0;
+
+    function animateGlow() {
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
+      document.documentElement.style.setProperty("--cursor-x", `${currentX}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${currentY}px`);
+
+      if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5) {
+        animationFrame = window.requestAnimationFrame(animateGlow);
+      } else {
+        animationFrame = 0;
+      }
+    }
+
+    function handlePointerMove(event) {
+      if (event.pointerType === "touch") return;
+
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(animateGlow);
+    }
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      document.documentElement.style.removeProperty("--cursor-x");
+      document.documentElement.style.removeProperty("--cursor-y");
+    };
+  }, []);
+
   return (
     <Routes>
       {/* ── Public Routes ── */}

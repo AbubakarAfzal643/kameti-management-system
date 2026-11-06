@@ -5,6 +5,9 @@ import { fetchDashboard, fetchPaymentCollection } from "../api.js";
 import { formatDate } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
+import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
+import { usePaymentMonth } from "../context/PaymentMonthContext.jsx";
+import { getPaidMemberIds } from "../utils/paymentMonths.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
@@ -12,10 +15,11 @@ import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 export default function Dashboard() {
   const { push } = useToast();
   const { isAdmin } = useAuth();
+  const { selectedMonth, setSelectedMonth } = usePaymentMonth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [paymentRecords, setPaymentRecords] = useState([]);
-  const [paymentRecordsLoading, setPaymentRecordsLoading] = useState(!isAdmin);
+  const [paymentRecordsLoading, setPaymentRecordsLoading] = useState(true);
   const [paymentRecordsError, setPaymentRecordsError] = useState("");
   const base = isAdmin ? "/admin" : "/member";
 
@@ -27,7 +31,6 @@ export default function Dashboard() {
   }, [push]);
 
   useEffect(() => {
-    if (isAdmin) return;
     fetchPaymentCollection()
       .then((response) => {
         if (!Array.isArray(response.records)) {
@@ -66,6 +69,8 @@ export default function Dashboard() {
   }
 
   const { summary, upcomingDeadlines, memberPaymentStatus, payoutPreview, kameti } = data;
+  const paidMemberIds = getPaidMemberIds(paymentRecords, selectedMonth);
+  const monthPaymentRecords = paymentRecords.filter((record) => record.month === selectedMonth);
   const cards = [
     { label: "Total members", value: summary.totalMembers, icon: Users, color: "text-white bg-emerald-500/15 border border-emerald-500/30" },
     { label: "Monthly contribution", value: summary.monthlyContributionLabel, icon: Banknote, color: "text-white bg-sky-500/15 border border-sky-500/30" },
@@ -85,6 +90,13 @@ export default function Dashboard() {
           <p className="text-xs text-muted">
             Expected collection assumes every required contribution is received in full.
           </p>
+          {isAdmin && (
+            <PaymentMonthSelect
+              value={selectedMonth}
+              onChange={setSelectedMonth}
+              className="mt-3 w-full max-w-sm"
+            />
+          )}
         </div>
         <div className="flex flex-wrap gap-2.5">
           {isAdmin ? (
@@ -202,7 +214,7 @@ export default function Dashboard() {
               Payment chart unavailable: {paymentRecordsError}
             </div>
           ) : (
-            <PaymentAccountChart records={paymentRecords} />
+            <PaymentAccountChart records={monthPaymentRecords} />
           )}
         </section>
       )}
@@ -243,13 +255,20 @@ export default function Dashboard() {
                       <th className="text-left">No.</th>
                       <th className="text-left">Turn</th>
                       <th className="text-left">This installment</th>
-                      <th className="text-left">Status</th>
+                      <th className="text-left">Installment status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {memberPaymentStatus.map((m) => (
                       <tr key={m.id}>
-                        <td className="font-semibold text-white">{m.fullName}</td>
+                        <td className="font-semibold text-white">
+                          <span className="inline-flex flex-wrap items-center gap-2">
+                            {m.fullName}
+                            {!paymentRecordsLoading && !paymentRecordsError && (
+                              <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
+                            )}
+                          </span>
+                        </td>
                         <td className="text-muted">{m.memberNumber}</td>
                         <td className="text-muted">{m.payoutTurn || "—"}</td>
                         <td className="font-medium text-slate-200">{m.currentInstallment?.amountDueLabel || "—"}</td>
@@ -272,6 +291,15 @@ export default function Dashboard() {
                       <p className="text-xs text-muted">
                         Member {m.memberNumber} · Turn {m.payoutTurn || "—"}
                       </p>
+                      <div className="mt-2">
+                        {paymentRecordsLoading ? (
+                          <span className="text-xs text-slate-400">Loading month payment…</span>
+                        ) : paymentRecordsError ? (
+                          <span className="text-xs text-rose-300">Month payment unavailable</span>
+                        ) : (
+                          <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
+                        )}
+                      </div>
                     </div>
                     {m.currentInstallment ? <StatusBadge status={m.currentInstallment.status} /> : null}
                   </div>

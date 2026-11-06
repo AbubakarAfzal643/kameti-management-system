@@ -132,7 +132,7 @@ export default function Layout() {
             to={to}
             onClick={() => setOpen(false)}
             className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+              `skeuo-nav-link group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                 isActive
                   ? "bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent text-emerald-300 font-semibold border border-emerald-500/35 shadow-[0_0_20px_rgba(16,185,129,0.12)]"
                   : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 hover:border-white/5 border border-transparent"
@@ -174,9 +174,9 @@ export default function Layout() {
   );
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="skeuo-app-shell min-h-screen bg-canvas text-ink">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-[#0A0D15]/85 backdrop-blur-2xl p-5 lg:flex shadow-[4px_0_30px_rgba(0,0,0,0.5)]">
+      <aside className="skeuo-sidebar fixed inset-y-4 left-4 z-40 hidden w-60 flex-col border border-white/10 bg-[#0A0D15]/85 backdrop-blur-2xl p-5 lg:flex shadow-[4px_0_30px_rgba(0,0,0,0.5)]">
         <SidebarContent />
       </aside>
 
@@ -187,7 +187,7 @@ export default function Layout() {
             className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity duration-300"
             onClick={() => setOpen(false)}
           />
-          <div className="relative flex h-full w-[min(82vw,280px)] flex-col border-r border-white/10 bg-[#0A0D15]/95 backdrop-blur-2xl p-5 shadow-2xl animate-fadeIn">
+          <div className="skeuo-sidebar relative flex h-full w-[min(82vw,280px)] flex-col border-r border-white/10 bg-[#0A0D15]/95 backdrop-blur-2xl p-5 shadow-2xl animate-fadeIn">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30">
@@ -211,7 +211,7 @@ export default function Layout() {
       {/* Main layout container */}
       <div className="lg:pl-64">
         {/* Sticky Header with Frosted Glass Effect */}
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080B12]/80 backdrop-blur-xl shadow-sm">
+        <header className="skeuo-topbar sticky top-0 z-30 border-b border-white/10 bg-[#080B12]/80 backdrop-blur-xl shadow-sm">
           <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button

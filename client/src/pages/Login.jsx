@@ -82,7 +82,7 @@ export default function Login() {
         </div>
 
         {/* Login Card (Obsidian Glass) */}
-        <div className="rounded-2xl border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 sm:p-8 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.15)]">
+        <div className="skeuo-login-panel rounded-2xl border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 sm:p-8 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.15)]">
           <div className="mb-5">
             <h2 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
               <KeyRound size={18} className="text-emerald-400" />

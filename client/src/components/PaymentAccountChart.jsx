@@ -1,4 +1,7 @@
+import { lazy, Suspense, useMemo } from "react";
 import { PAYMENT_ACCOUNT_HOLDER, PAYMENT_ACCOUNTS } from "../utils/paymentCollection.js";
+
+const ReactApexChart = lazy(() => import("react-apexcharts"));
 
 export default function PaymentAccountChart({ records }) {
   const accounts = PAYMENT_ACCOUNTS.map((account) => ({
@@ -11,6 +14,64 @@ export default function PaymentAccountChart({ records }) {
   const hasLegacyRecords = records.some(
     (record) => !PAYMENT_ACCOUNTS.some((account) => account.name === record.method)
   );
+  const series = accounts.map((account) => account.amount);
+  const options = useMemo(() => ({
+    chart: {
+      type: "donut",
+      animations: {
+        enabled: true,
+        easing: "easeinout",
+        speed: 650,
+        animateGradually: { enabled: false },
+        dynamicAnimation: { enabled: true, speed: 450 },
+      },
+      toolbar: { show: false },
+      foreColor: "#A8B6B5",
+    },
+    labels: PAYMENT_ACCOUNTS.map((account) => account.name),
+    colors: PAYMENT_ACCOUNTS.map((account) => account.color),
+    plotOptions: {
+      pie: {
+        borderRadius: 12,
+        spacing: 5,
+        donut: {
+          size: "68%",
+          labels: {
+            show: true,
+            name: { show: true, color: "#A8B6B5", fontSize: "11px" },
+            value: {
+              show: true,
+              color: "#F3F6F5",
+              fontSize: "17px",
+              fontWeight: 800,
+              formatter: (value) => `PKR ${Number(value).toLocaleString()}`,
+            },
+            total: {
+              show: true,
+              label: "Total Collected",
+              color: "#A8B6B5",
+              fontSize: "11px",
+              formatter: () => `PKR ${accountTotal.toLocaleString()}`,
+            },
+          },
+        },
+      },
+    },
+    stroke: { width: 0 },
+    dataLabels: { enabled: false },
+    legend: { show: false },
+    tooltip: {
+      y: { formatter: (value) => `PKR ${Number(value).toLocaleString()}` },
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: { height: 260 },
+        },
+      },
+    ],
+  }), [accountTotal]);
 
   return (
     <div className="card-smooth min-w-0 p-5 sm:p-6">
@@ -26,55 +87,29 @@ export default function PaymentAccountChart({ records }) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 items-center gap-5 min-[480px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="relative mx-auto aspect-square w-full max-w-[190px]">
-          <svg
-            viewBox="0 0 100 100"
-            role="img"
-            aria-label={`Donut chart showing PKR ${accountTotal.toLocaleString()} across four payment accounts`}
-            className="h-full w-full -rotate-90"
+      <div className="grid grid-cols-1 items-center gap-4 min-[480px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div
+          id="payment-account-chart"
+          className="w-full max-w-[420px] mx-auto"
+          role="img"
+          aria-label={`Donut chart showing PKR ${accountTotal.toLocaleString()} across four payment accounts`}
+        >
+          <Suspense
+            fallback={
+              <div
+                className="h-[280px] animate-pulse rounded-2xl bg-white/[0.025]"
+                aria-label="Loading payment chart"
+              />
+            }
           >
-            <circle
-              cx="50"
-              cy="50"
-              r="42"
-              fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="13"
+            <ReactApexChart
+              options={options}
+              series={series}
+              type="donut"
+              width="100%"
+              height={280}
             />
-            {accountTotal > 0 &&
-              accounts.map((account, index) => {
-                const circumference = 2 * Math.PI * 42;
-                const segmentLength = (account.amount / accountTotal) * circumference;
-                const offset = accounts.slice(0, index).reduce(
-                  (sum, previous) => sum + (previous.amount / accountTotal) * circumference,
-                  0
-                );
-                if (!account.amount) return null;
-                return (
-                  <circle
-                    key={account.name}
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke={account.color}
-                    strokeWidth="13"
-                    strokeDasharray={`${segmentLength} ${circumference - segmentLength}`}
-                    strokeDashoffset={-offset}
-                    className="transition-all duration-500"
-                  />
-                );
-              })}
-          </svg>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              In accounts
-            </span>
-            <span className="mt-1 max-w-full break-words px-2 text-sm font-extrabold text-white">
-              PKR {accountTotal.toLocaleString()}
-            </span>
-          </div>
+          </Suspense>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5">

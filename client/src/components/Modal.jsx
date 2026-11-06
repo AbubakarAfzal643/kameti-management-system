@@ -9,7 +9,7 @@ export default function Modal({ open, title, children, onClose }) {
       <div className="fixed inset-0 -z-10" onClick={onClose} aria-label="Close dialog" />
 
       {/* Modal dialog box with futuristic glass */}
-      <div className="modal-dialog-clean relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-7 shadow-2xl">
+      <div className="skeuo-modal modal-dialog-clean relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-7 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
           <h2 className="text-lg font-bold text-white tracking-tight">{title}</h2>
           <button

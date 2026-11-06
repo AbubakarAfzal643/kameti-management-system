@@ -1,12 +1,21 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { CheckCircle2, AlertCircle, Info } from "lucide-react";
 
 const ToastContext = createContext(null);
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const recentToasts = useRef(new Map());
 
   const push = useCallback((message, type = "success") => {
+    const key = `${type}:${message}`;
+    const now = Date.now();
+    if (now - (recentToasts.current.get(key) || 0) < 300) return;
+    recentToasts.current.set(key, now);
+    setTimeout(() => {
+      if (recentToasts.current.get(key) === now) recentToasts.current.delete(key);
+    }, 300);
+
     const id = crypto.randomUUID();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {

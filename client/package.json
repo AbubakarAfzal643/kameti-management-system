@@ -9,10 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "apexcharts": "^8.7.0",
     "axios": "^1.7.7",
     "framer-motion": "^14.9.0",
     "lucide-react": "^0.453.0",
     "react": "^18.3.1",
+    "react-apexcharts": "^2.2.0",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0"
   },

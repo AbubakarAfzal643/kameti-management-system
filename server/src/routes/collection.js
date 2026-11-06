@@ -2,16 +2,24 @@ import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { httpError } from "../middleware/errorHandler.js";
 import { PaymentCollection } from "../models/PaymentCollection.js";
+import { Member } from "../models/Member.js";
 import { audit, getOrCreateKameti } from "../services/kametiService.js";
 import { rupeesToPaisa } from "../utils/money.js";
 
 const router = Router();
 const paymentAccounts = new Set(["NayaPay", "SadaPay", "Easypaisa", "JazzCash"]);
+const paymentMonths = new Set([
+  "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04",
+  "2027-05", "2027-06", "2027-07", "2027-08", "2027-09", "2027-10",
+]);
+const paymentAmounts = new Set([10000, 15000, 20000]);
 
 function serializeRecord(record) {
   const timestamp = new Date(record.timestamp || record.createdAt);
   return {
     id: String(record._id),
+    memberId: record.memberId ? String(record.memberId) : undefined,
+    month: record.month || undefined,
     name: record.name,
     method: record.method,
     amount: record.amountPaisa / 100,
@@ -36,6 +44,8 @@ function parseRecord(input, { allowLegacy = false } = {}) {
   const amount = Number(input?.amount);
   const reference = String(input?.reference || "").trim();
   const sourceId = String(input?.id || "").trim();
+  const memberId = String(input?.memberId || "").trim();
+  const month = String(input?.month || "").trim();
 
   if (name.length < 2 || name.length > 120) throw httpError(400, "Enter a valid member name.");
   if (allowLegacy && (!sourceId || sourceId.length > 100)) {
@@ -47,6 +57,15 @@ function parseRecord(input, { allowLegacy = false } = {}) {
   }
   if (allowLegacy && (!method || method.length > 40)) throw httpError(400, "A saved payment has an invalid account.");
   if (!Number.isFinite(amount) || amount <= 0) throw httpError(400, "Enter a valid positive amount.");
+  if (!allowLegacy && !paymentAmounts.has(amount)) {
+    throw httpError(400, "Choose one of the available payment amounts.");
+  }
+  if (!allowLegacy && !paymentMonths.has(month)) {
+    throw httpError(400, "Choose a valid payment month.");
+  }
+  if (!allowLegacy && !/^[a-f\d]{24}$/i.test(memberId)) {
+    throw httpError(400, "Choose a registered member.");
+  }
   if (reference.length > 300) throw httpError(400, "Reference notes must be 300 characters or fewer.");
   const timestamp = input?.timestamp ? new Date(input.timestamp) : new Date();
   if (Number.isNaN(timestamp.getTime())) throw httpError(400, "A saved payment has an invalid date.");
@@ -58,6 +77,8 @@ function parseRecord(input, { allowLegacy = false } = {}) {
 
   return {
     sourceId: sourceId || undefined,
+    memberId: memberId || undefined,
+    month: month || undefined,
     name,
     method,
     amountPaisa,
@@ -80,7 +101,25 @@ router.post("/", requireAdmin, async (req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const input = parseRecord(req.body);
-    const record = await PaymentCollection.create({ ...input, kametiId: kameti._id });
+    const member = await Member.findOne({
+      _id: input.memberId,
+      kametiId: kameti._id,
+      status: "active",
+    });
+    if (!member) throw httpError(404, "The selected member is not registered in this Kameti.");
+    const alreadyPaid = await PaymentCollection.exists({
+      kametiId: kameti._id,
+      memberId: member._id,
+      month: input.month,
+    });
+    if (alreadyPaid) {
+      throw httpError(409, "This member has already paid for the selected month.");
+    }
+    const record = await PaymentCollection.create({
+      ...input,
+      name: member.fullName,
+      kametiId: kameti._id,
+    });
     await audit(kameti._id, "record_collection_payment", "PaymentCollection", record._id, {
       name: record.name,
       method: record.method,
@@ -88,6 +127,9 @@ router.post("/", requireAdmin, async (req, res, next) => {
     });
     res.status(201).json({ record: serializeRecord(record) });
   } catch (err) {
+    if (err.code === 11000) {
+      return next(httpError(409, "This member has already paid for the selected month."));
+    }
     next(err);
   }
 });
