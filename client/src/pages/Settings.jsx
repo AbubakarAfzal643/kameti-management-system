@@ -36,7 +36,7 @@ export default function Settings() {
       startDate: data.kameti.startDate,
       contributionDueDay: data.kameti.contributionDueDay,
       firstPayoutDate: data.kameti.firstPayoutDate,
-      payoutOrderMethod: data.kameti.payoutOrderMethod,
+      payoutOrderMethod: "manual",
     });
   }
 
@@ -194,13 +194,11 @@ export default function Settings() {
           <label className="block text-sm font-semibold text-white">
             Payout order method
             <select
-              disabled={locked}
-              value={form.payoutOrderMethod}
-              onChange={(e) => setForm({ ...form, payoutOrderMethod: e.target.value })}
+              value="manual"
+              disabled
               className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:border-white/5"
             >
               <option value="manual">Manually assigned</option>
-              <option value="random">Randomized draw</option>
             </select>
           </label>
         </div>

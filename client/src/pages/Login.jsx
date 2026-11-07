@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { Coins, KeyRound, ArrowRight, ShieldCheck, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { KeyRound, ArrowRight, ShieldCheck, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
@@ -68,10 +68,12 @@ export default function Login() {
         {/* Logo and Brand */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="relative mb-4">
-            <div className="absolute -inset-2.5 rounded-3xl bg-emerald-500/35 blur-xl animate-pulse" />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-2xl border border-emerald-300/40 backdrop-blur-md">
-              <Coins size={32} strokeWidth={2.2} className="drop-shadow" />
-            </div>
+            <div className="absolute -inset-2.5 rounded-3xl bg-violet-500/30 blur-xl animate-pulse" />
+            <img
+              src="/kameti-manager-logo.png"
+              alt="Kameti Manager logo"
+              className="relative h-16 w-16 object-contain drop-shadow-[0_0_12px_rgba(139,92,246,0.35)]"
+            />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Kameti Circle

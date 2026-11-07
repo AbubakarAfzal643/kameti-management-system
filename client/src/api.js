@@ -63,8 +63,6 @@ export const fetchMembers = () => api.get("/members").then((r) => r.data);
 export const createMember = (payload) => api.post("/members", payload).then((r) => r.data);
 export const updateMember = (id, payload) => api.put(`/members/${id}`, payload).then((r) => r.data);
 export const removeMember = (id) => api.delete(`/members/${id}`).then((r) => r.data);
-export const randomDraw = (confirmRedraw = false) =>
-  api.post("/members/random-draw", { confirmRedraw }).then((r) => r.data);
 export const clearPayoutOrder = () => api.post("/members/clear-payout-order").then((r) => r.data);
 export const savePayoutOrder = (assignments) =>
   api.post("/members/payout-order", { assignments }).then((r) => r.data);

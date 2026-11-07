@@ -128,9 +128,7 @@ export default function PaymentCollection() {
         .map((member) => ({
           value: String(member.id),
           label: member.fullName,
-          subtitle: member.memberNumber
-            ? `Member #${member.memberNumber}${member.payoutTurn ? ` · Turn ${member.payoutTurn}` : ""}`
-            : undefined,
+          subtitle: member.payoutTurn ? `Turn ${member.payoutTurn}` : "Turn unassigned",
           icon: User,
         })),
     [members, paidMemberIds]

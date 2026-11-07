@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pencil, Shield, Trash2, User } from "lucide-react";
+import { Pencil, Search, Shield, Trash2, User } from "lucide-react";
 import {
   createMember,
   fetchMembers,
@@ -18,7 +18,7 @@ import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
 import { usePaymentMonth } from "../context/PaymentMonthContext.jsx";
 import { getPaidMemberIds, getPaymentMonthLabel } from "../utils/paymentMonths.js";
 
-const emptyForm = { fullName: "", phone: "", memberNumber: "", payoutTurn: "" };
+const emptyForm = { fullName: "", phone: "", payoutTurn: "" };
 
 export default function Members() {
   const { push } = useToast();
@@ -35,6 +35,7 @@ export default function Members() {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [error, setError] = useState("");
   const locked = data?.kametiStatus && data.kametiStatus !== "draft";
+  const hasAdminMember = (data?.members || []).some((member) => member.memberNumber === 1);
 
   async function load() {
     const result = await fetchMembers();
@@ -77,12 +78,11 @@ export default function Members() {
       ? list.filter(
           (m) =>
             m.fullName.toLowerCase().includes(q) ||
-            String(m.memberNumber).includes(q) ||
             m.phone.includes(q)
         )
       : list;
     return matching.slice().sort((a, b) => {
-      // Admin (Member No. 1) is unconditionally row 1
+      // Keep the admin first in the member list.
       if (Number(a.memberNumber) === 1) return -1;
       if (Number(b.memberNumber) === 1) return 1;
 
@@ -95,11 +95,8 @@ export default function Members() {
   }, [data, search]);
 
   function openCreate() {
-    const used = new Set((data?.members || []).map((m) => m.memberNumber));
-    let next = 1;
-    while (used.has(next) && next <= 15) next += 1;
     setEditing(null);
-    setForm({ ...emptyForm, memberNumber: String(next) });
+    setForm({ ...emptyForm, payoutTurn: hasAdminMember ? "" : "1" });
     setOpen(true);
   }
 
@@ -108,7 +105,6 @@ export default function Members() {
     setForm({
       fullName: member.fullName,
       phone: member.phone || "",
-      memberNumber: String(member.memberNumber),
       payoutTurn:
         member.memberNumber === 1 ? "1" : member.payoutTurn ? String(member.payoutTurn) : "",
     });
@@ -121,7 +117,6 @@ export default function Members() {
       const payload = {
         fullName: form.fullName,
         phone: form.phone,
-        memberNumber: Number(form.memberNumber),
         payoutTurn: form.payoutTurn === "" ? null : Number(form.payoutTurn),
       };
       if (editing) {
@@ -189,12 +184,21 @@ export default function Members() {
         </div>
         <div className="grid w-full min-w-0 grid-cols-1 gap-2.5 sm:w-auto sm:grid-cols-[auto_minmax(12rem,16rem)_auto] sm:items-center">
           <PaymentMonthSelect value={selectedMonth} onChange={setSelectedMonth} />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, number, phone"
-            className="input-clean w-full min-w-0 px-4 sm:w-64"
-          />
+          <label className="relative block w-full min-w-0 sm:w-64">
+            <Search
+              size={18}
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="member-search-icon pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2"
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name or phone"
+              aria-label="Search members by name or phone"
+              className="input-clean w-full min-w-0 pl-10 pr-4"
+            />
+          </label>
           {isAdmin && (
             <button
               onClick={openCreate}
@@ -212,7 +216,7 @@ export default function Members() {
           title="No members yet"
           body={
             isAdmin
-              ? "Add participants before activating the Kameti. Member numbers must be unique and cannot exceed the configured limit."
+              ? "Add participants before activating the Kameti. Payout turns can be assigned from each member's details."
               : "No members have been added to this circle yet."
           }
           action={
@@ -228,15 +232,22 @@ export default function Members() {
           <div className="hidden overflow-hidden card-smooth md:block">
             <div className="table-wrap">
               <table className="table-clean">
+                <colgroup>
+                  <col style={{ width: isAdmin ? "26%" : "30%" }} />
+                  <col style={{ width: isAdmin ? "17%" : "20%" }} />
+                  <col style={{ width: isAdmin ? "12%" : "17%" }} />
+                  <col style={{ width: isAdmin ? "15%" : "17%" }} />
+                  <col style={{ width: isAdmin ? "15%" : "16%" }} />
+                  {isAdmin && <col style={{ width: "15%" }} />}
+                </colgroup>
                 <thead>
                   <tr>
                     <th className="text-left">Name</th>
                     <th className="text-left">Phone</th>
-                    <th className="text-left">No.</th>
                     <th className="text-left">Turn</th>
                     <th className="text-left">Added</th>
                     <th className="text-left">Payout Date</th>
-                    {isAdmin && <th className="text-center !text-center whitespace-nowrap !pr-12 sm:!pr-16 w-36">Actions</th>}
+                    {isAdmin && <th className="text-center whitespace-nowrap">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -257,14 +268,13 @@ export default function Members() {
                         </span>
                       </td>
                       <td className="text-muted">{m.phone || "—"}</td>
-                      <td className="font-medium text-slate-200">{m.memberNumber}</td>
                       <td className="text-muted">{m.payoutTurn ? `Turn ${m.payoutTurn}` : "—"}</td>
                       <td className="text-muted">{formatDate(m.dateAdded)}</td>
                       <td className="font-semibold text-emerald-400">
                         {getPayoutDateForTurn(m.payoutTurn) || "—"}
                       </td>
                       {isAdmin && (
-                        <td className="text-center !text-center whitespace-nowrap !pr-12 sm:!pr-16">
+                        <td className="text-center whitespace-nowrap">
                           <div className="inline-flex items-center justify-center gap-2">
                             <button
                               type="button"
@@ -315,8 +325,6 @@ export default function Members() {
                       )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                      <span>Member {m.memberNumber}</span>
-                      <span aria-hidden="true">·</span>
                       {m.payoutTurn ? (
                         <>
                           <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 font-semibold text-emerald-300">
@@ -329,7 +337,7 @@ export default function Members() {
                           )}
                         </>
                       ) : (
-                        <span>Unassigned</span>
+                        <span>Turn unassigned</span>
                       )}
                       {m.memberNumber === 1 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-semibold text-slate-300 border border-white/10">
@@ -402,45 +410,33 @@ export default function Members() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-semibold text-white">
-                Member number <span className="text-rose-400">*</span>
-              </label>
-              <input
-                required
-                type="number"
-                min="1"
-                max="15"
-                value={form.memberNumber}
-                onChange={(e) => setForm({ ...form, memberNumber: e.target.value })}
-                className="mt-1.5 input-clean"
-              />
-              <p className="mt-1 text-[11px] text-muted">Unique number (1 to {data?.memberLimit || 15})</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-white">
-                Payout turn <span className="text-xs font-normal text-muted">(optional)</span>
-              </label>
+          <div>
+            <label className="block text-sm font-semibold text-white">
+              Payout turn <span className="text-xs font-normal text-muted">(optional)</span>
               <input
                 type="number"
-                min="1"
-                max="15"
+                min={editing?.memberNumber === 1 || (!editing && !hasAdminMember) ? 1 : 2}
+                max={data.memberLimit}
                 value={form.payoutTurn}
                 onChange={(e) => setForm({ ...form, payoutTurn: e.target.value })}
                 className="mt-1.5 input-clean disabled:bg-white/[0.04] disabled:text-muted disabled:cursor-not-allowed"
-                disabled={locked || editing?.memberNumber === 1}
-                placeholder={locked ? "Locked" : "Turn 1-15"}
+                disabled={locked || editing?.memberNumber === 1 || (!editing && !hasAdminMember)}
+                placeholder={
+                  locked
+                    ? "Locked"
+                    : editing?.memberNumber === 1 || (!editing && !hasAdminMember)
+                      ? "Turn 1"
+                      : `Turn 2-${data.memberLimit}`
+                }
               />
               <p className="mt-1 text-[11px] text-muted">
                 {locked
                   ? "Locked after activation"
-                  : editing?.memberNumber === 1
-                    ? "Turn 1 is reserved for member No. 1"
-                    : "Can also use random draw"}
+                  : editing?.memberNumber === 1 || (!editing && !hasAdminMember)
+                    ? "Turn 1 is reserved for the admin"
+                    : `Assign a unique payout turn from 2 to ${data.memberLimit}`}
               </p>
-            </div>
+            </label>
           </div>
 
           <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end border-t border-white/10">

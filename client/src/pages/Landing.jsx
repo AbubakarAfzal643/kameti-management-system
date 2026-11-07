@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Coins, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { fetchPublicSummary } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -41,9 +41,12 @@ export default function Landing() {
       <header className="landing-header fixed left-1/2 top-3 z-10 -translate-x-1/2 border border-white/15">
         <div className="landing-header-inner flex h-full items-center justify-between gap-3 px-4 sm:gap-8 sm:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="Kameti home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-[#6CA6A4]/20 text-[#A7C7C1]">
-              <Coins size={21} strokeWidth={2} />
-            </span>
+            <img
+              src="/kameti-manager-logo.png"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 object-contain drop-shadow-[0_0_8px_rgba(139,92,246,0.3)]"
+            />
             <span>
               <span className="block text-base font-semibold tracking-tight text-white">Kameti</span>
               <span className="hidden text-[10px] font-medium tracking-wide text-slate-400 sm:block">

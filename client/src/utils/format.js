@@ -14,6 +14,16 @@ export function formatDate(iso) {
   });
 }
 
+export function formatMonthYear(iso) {
+  if (!iso) return "—";
+  const [year, month] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function todayLabel() {
   return new Date().toLocaleDateString("en-GB", {
     weekday: "long",

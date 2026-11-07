@@ -1136,6 +1136,17 @@ svg.lucide.payment-record-search-icon {
   color: #fff !important;
 }
 
+svg.lucide.member-search-icon {
+  color: #fff !important;
+  stroke: #fff !important;
+  opacity: 1 !important;
+}
+
+svg.lucide.member-search-icon path,
+svg.lucide.member-search-icon circle {
+  stroke: #fff !important;
+}
+
 .bg-canvas,
 .skeuo-app-shell {
   background:

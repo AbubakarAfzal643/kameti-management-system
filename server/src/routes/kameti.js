@@ -54,8 +54,8 @@ function validateSettings(body, { partial = false } = {}) {
     if (!source.firstPayoutDate) errors.push("First payout date is required.");
   }
   if (!partial || method !== undefined) {
-    if (method && !["manual", "random"].includes(method)) {
-      errors.push("Payout order method must be manual or random.");
+    if (method && method !== "manual") {
+      errors.push("Payout order method must be manual.");
     }
   }
   return errors;
@@ -100,10 +100,6 @@ router.put("/", requireAdmin, async (req, res, next) => {
       kameti.startDate = req.body.startDate;
       kameti.contributionDueDay = Number(req.body.contributionDueDay);
       kameti.firstPayoutDate = req.body.firstPayoutDate;
-      if (req.body.payoutOrderMethod && req.body.payoutOrderMethod !== kameti.payoutOrderMethod) {
-        kameti.payoutOrderMethod = req.body.payoutOrderMethod;
-        kameti.randomDrawCompleted = false;
-      }
     } else if (
       nextLimit !== kameti.memberLimit ||
       monthlyPaisa !== kameti.monthlyContributionPaisa ||
@@ -115,6 +111,11 @@ router.put("/", requireAdmin, async (req, res, next) => {
         400,
         "Schedule fields are locked after the Kameti is activated so completed payments are not rewritten."
       );
+    }
+
+    if (kameti.payoutOrderMethod !== "manual") {
+      kameti.payoutOrderMethod = "manual";
+      kameti.randomDrawCompleted = false;
     }
 
     await kameti.save();
@@ -140,7 +141,7 @@ router.post("/activate", requireAdmin, async (_req, res, next) => {
       throw httpError(400, "Member count exceeds the configured limit.");
     }
     if (members.some((m) => !m.payoutTurn)) {
-      throw httpError(400, "Assign a payout turn to every member, or run the randomized draw.");
+      throw httpError(400, "Assign a payout turn to every member before activating.");
     }
     await generateSchedules(kameti);
     kameti.status = "active";

@@ -14,22 +14,13 @@ import {
 
 const router = Router();
 
-function shuffle(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 const ADMIN_MEMBER_NUMBER = 1;
 
 router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
 
-    // Auto-heal admin member (Member #1) to Turn 1 if lost after random-draw
+    // Keep the admin assigned to Turn 1 if its assignment was lost.
     const adminMember = await Member.findOne({
       kametiId: kameti._id,
       memberNumber: ADMIN_MEMBER_NUMBER,
@@ -69,11 +60,7 @@ router.post("/", requireAdmin, async (req, res, next) => {
     const kameti = await getOrCreateKameti();
     const fullName = String(req.body.fullName || "").trim();
     const phone = String(req.body.phone || "").trim();
-    const memberNumber = Number(req.body.memberNumber);
     if (fullName.length < 2) throw httpError(400, "Full name is required.");
-    if (!Number.isInteger(memberNumber) || memberNumber < 1 || memberNumber > 15) {
-      throw httpError(400, "Member number must be between 1 and 15.");
-    }
     if (phone && !/^0\d{10}$/.test(phone) && !/^\+92\d{10}$/.test(phone)) {
       throw httpError(400, "Phone should be a Pakistani number such as 03XXXXXXXXX.");
     }
@@ -84,15 +71,29 @@ router.post("/", requireAdmin, async (req, res, next) => {
     if (kameti.status !== "draft") {
       throw httpError(400, "Members cannot be added after the Kameti is activated.");
     }
-    const exists = await Member.findOne({ kametiId: kameti._id, memberNumber });
-    if (exists) throw httpError(409, "That member number is already in use.");
-    if (memberNumber === ADMIN_MEMBER_NUMBER) {
+    const usedNumbers = new Set(await Member.distinct("memberNumber", { kametiId: kameti._id }));
+    let memberNumber = 1;
+    while (usedNumbers.has(memberNumber) && memberNumber <= 15) memberNumber += 1;
+    if (memberNumber > 15) throw httpError(400, "No member slots are available.");
+    const requestedTurn =
+      req.body.payoutTurn === undefined || req.body.payoutTurn === null || req.body.payoutTurn === ""
+        ? null
+        : Number(req.body.payoutTurn);
+    const minTurn = memberNumber === ADMIN_MEMBER_NUMBER ? ADMIN_MEMBER_NUMBER : ADMIN_MEMBER_NUMBER + 1;
+    if (requestedTurn !== null && (!Number.isInteger(requestedTurn) || requestedTurn < minTurn || requestedTurn > kameti.memberLimit)) {
+      throw httpError(400, "Payout turn is invalid.");
+    }
+    if (memberNumber === ADMIN_MEMBER_NUMBER && requestedTurn !== null && requestedTurn !== ADMIN_MEMBER_NUMBER) {
+      throw httpError(400, "The admin is assigned to Turn 1.");
+    }
+    const payoutTurn = memberNumber === ADMIN_MEMBER_NUMBER ? ADMIN_MEMBER_NUMBER : requestedTurn;
+    if (payoutTurn !== null) {
       const turnOwner = await Member.findOne({
         kametiId: kameti._id,
         status: "active",
-        payoutTurn: ADMIN_MEMBER_NUMBER,
+        payoutTurn,
       });
-      if (turnOwner) throw httpError(409, "Turn 1 is reserved for member No. 1.");
+      if (turnOwner) throw httpError(409, `Turn ${payoutTurn} is already assigned to ${turnOwner.fullName}.`);
     }
 
     const member = await Member.create({
@@ -100,7 +101,7 @@ router.post("/", requireAdmin, async (req, res, next) => {
       fullName,
       phone,
       memberNumber,
-      payoutTurn: memberNumber === ADMIN_MEMBER_NUMBER ? 1 : null,
+      payoutTurn,
       dateAdded: todayISO(),
       status: "active",
     });
@@ -125,14 +126,14 @@ router.put("/:id", requireAdmin, async (req, res, next) => {
 
     if (req.body.memberNumber !== undefined && Number(req.body.memberNumber) !== member.memberNumber) {
       if (kameti.status !== "draft") {
-        throw httpError(400, "Member numbers cannot change after activation.");
+        throw httpError(400, "Member assignments cannot change after activation.");
       }
       if (member.memberNumber === ADMIN_MEMBER_NUMBER) {
-        throw httpError(400, "Member No. 1 is reserved for the admin.");
+        throw httpError(400, "The admin's member assignment is fixed.");
       }
       const memberNumber = Number(req.body.memberNumber);
       const clash = await Member.findOne({ kametiId: kameti._id, memberNumber, _id: { $ne: member._id } });
-      if (clash) throw httpError(409, "That member number is already in use.");
+      if (clash) throw httpError(409, "That member assignment is already in use.");
       member.memberNumber = memberNumber;
     }
 
@@ -147,8 +148,11 @@ router.put("/:id", requireAdmin, async (req, res, next) => {
             ? null
             : Number(req.body.payoutTurn);
       if (turn !== null) {
-        if (!Number.isInteger(turn) || turn < 1 || turn > kameti.memberLimit) {
-          throw httpError(400, "Payout turn is invalid.");
+        const minTurn = member.memberNumber === ADMIN_MEMBER_NUMBER ? ADMIN_MEMBER_NUMBER : ADMIN_MEMBER_NUMBER + 1;
+        if (!Number.isInteger(turn) || turn < minTurn || turn > kameti.memberLimit) {
+          throw httpError(400, member.memberNumber === ADMIN_MEMBER_NUMBER
+            ? "The admin is assigned to Turn 1."
+            : `Payout turns must be between 2 and ${kameti.memberLimit}.`);
         }
         const clash = await Member.findOne({
           kametiId: kameti._id,
@@ -207,8 +211,11 @@ router.post("/payout-order", requireAdmin, async (req, res, next) => {
       const member = members.find((m) => String(m._id) === String(item.memberId));
       if (!member) throw httpError(400, "Assignment includes an unknown member.");
       const turn = Number(item.payoutTurn);
-      if (!Number.isInteger(turn) || turn < 1 || turn > members.length) {
-        throw httpError(400, "Payout turn is invalid.");
+      const minTurn = member.memberNumber === ADMIN_MEMBER_NUMBER ? ADMIN_MEMBER_NUMBER : ADMIN_MEMBER_NUMBER + 1;
+      if (!Number.isInteger(turn) || turn < minTurn || turn > members.length) {
+        throw httpError(400, member.memberNumber === ADMIN_MEMBER_NUMBER
+          ? "The admin is assigned to Turn 1."
+          : `Payout turns must be between 2 and ${members.length}.`);
       }
       if (
         firstMember &&
@@ -237,60 +244,8 @@ router.post("/payout-order", requireAdmin, async (req, res, next) => {
   }
 });
 
-router.post("/random-draw", requireAdmin, async (req, res, next) => {
-  try {
-    const kameti = await getOrCreateKameti();
-    if (kameti.status !== "draft") {
-      throw httpError(400, "The randomized draw cannot run after activation.");
-    }
-    if (kameti.randomDrawCompleted && !req.body.confirmRedraw) {
-      throw httpError(
-        409,
-        "A randomized draw was already completed. Pass confirmRedraw=true only if you intentionally want to replace the saved order while the Kameti is still in draft."
-      );
-    }
-    const members = await Member.find({ kametiId: kameti._id, status: "active" });
-    if (members.length < 2) throw httpError(400, "Add at least 2 members before drawing.");
-    
-    // Explicitly identify Admin (Member #1) so Turn 1 is unconditionally preserved
-    const firstMember = members.find((member) => Number(member.memberNumber) === ADMIN_MEMBER_NUMBER);
-    const otherMembers = members.filter((member) => Number(member.memberNumber) !== ADMIN_MEMBER_NUMBER);
-    const shuffled = shuffle(otherMembers);
-    
-    if (firstMember) {
-      firstMember.payoutTurn = ADMIN_MEMBER_NUMBER;
-    }
-    shuffled.forEach((member, index) => {
-      member.payoutTurn = index + (firstMember ? 2 : 1);
-    });
-
-    const ordered = firstMember ? [firstMember, ...shuffled] : shuffled;
-
-    // Reset all turns first, then write explicitly to DB
-    await Member.updateMany({ kametiId: kameti._id, status: "active" }, { $set: { payoutTurn: null } });
-    await Promise.all(
-      ordered.map((m) =>
-        Member.updateOne(
-          { _id: m._id },
-          { $set: { payoutTurn: m.payoutTurn } }
-        )
-      )
-    );
-
-    kameti.firstPayoutDate = "2026-11-10";
-    kameti.payoutOrderMethod = "random";
-    kameti.randomDrawCompleted = true;
-    await kameti.save();
-    await audit(kameti._id, "random_draw", "Member", "", {
-      order: ordered.map((m) => ({ id: m._id, name: m.fullName, turn: m.payoutTurn })),
-    });
-    res.json({
-      message: "Randomized payout order saved. Turn 1 is assigned to Admin.",
-      members: ordered.map(serializeMember),
-    });
-  } catch (err) {
-    next(err);
-  }
+router.post("/random-draw", requireAdmin, (_req, _res, next) => {
+  next(httpError(400, "Randomized draws are disabled. Assign payout turns manually on the Members page."));
 });
 
 router.post("/clear-payout-order", requireAdmin, async (_req, res, next) => {
@@ -310,7 +265,7 @@ router.post("/clear-payout-order", requireAdmin, async (_req, res, next) => {
     kameti.randomDrawCompleted = false;
     await kameti.save();
     await audit(kameti._id, "clear_payout_order", "Member", "", {});
-    res.json({ message: "Payout turns cleared. Member No. 1 remains assigned to Turn 1." });
+    res.json({ message: "Payout turns cleared. The admin remains assigned to Turn 1." });
   } catch (err) {
     next(err);
   }

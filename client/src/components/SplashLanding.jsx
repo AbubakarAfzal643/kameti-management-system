@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Coins, ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
+import { ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
 
 export default function SplashLanding({ onFinish }) {
   const [progress, setProgress] = useState(0);
@@ -64,10 +64,12 @@ export default function SplashLanding({ onFinish }) {
       <div className="relative z-10 max-w-md w-full flex flex-col items-center">
         {/* Glowing Logo Icon */}
         <div className="relative mb-6">
-          <div className="absolute -inset-2.5 rounded-3xl bg-emerald-500/35 blur-xl animate-pulse" />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-400 via-[#059669] to-[#042f24] text-white shadow-2xl border border-emerald-300/40 backdrop-blur-md">
-            <Coins size={40} strokeWidth={2.2} className="drop-shadow-md" />
-          </div>
+          <div className="absolute -inset-2.5 rounded-3xl bg-violet-500/30 blur-xl animate-pulse" />
+          <img
+            src="/kameti-manager-logo.png"
+            alt="Kameti Manager logo"
+            className="relative h-20 w-20 object-contain drop-shadow-[0_0_14px_rgba(139,92,246,0.4)]"
+          />
         </div>
 
         {/* Brand Name & Tagline */}

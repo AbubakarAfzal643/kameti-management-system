@@ -6,7 +6,6 @@ import {
   correctPayout,
   fetchMembers,
   fetchPayouts,
-  randomDraw,
 } from "../api.js";
 import { formatDate, getPayoutDateForTurn, todayISO } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -41,21 +40,10 @@ export default function Payouts() {
       });
   }, [push]);
 
-  async function runDraw(confirmRedraw = false) {
-    try {
-      await randomDraw(confirmRedraw);
-      push("Member No. 1 is set to Turn 1; the remaining order was randomized");
-      setConfirm(null);
-      await load();
-    } catch (err) {
-      push(err.message, "error");
-    }
-  }
-
   async function clearOrder() {
     try {
       await clearPayoutOrder();
-      push("Other payout turns cleared; member No. 1 remains at Turn 1");
+      push("Payout turns cleared; the admin remains assigned to Turn 1");
       setConfirm(null);
       await load();
     } catch (err) {
@@ -108,35 +96,27 @@ export default function Payouts() {
         </div>
       )}
 
-      {/* Info Notice (Glass Card) */}
-      <div className="card-smooth p-4 text-sm text-slate-300">
-        Expected gross payout is monthly contribution × number of eligible members. Completing a payout only updates
-        this register; it does not send a bank transfer.
-      </div>
-
-      {isAdmin && draft ? (
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
-          <button
-            onClick={() => setConfirm({ type: "draw" })}
-            className="btn-primary-clean h-10 w-full min-w-0 whitespace-nowrap px-2 text-[10px] sm:h-auto sm:w-auto sm:px-[1.15rem] sm:text-sm"
-          >
-            {data.randomDrawCompleted ? "Draw already saved" : "Generate randomized draw"}
-          </button>
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="card-smooth min-w-0 flex-1 p-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
+          Expected gross payout is monthly contribution × number of eligible members. Completing a payout only updates
+          this register; it does not send a bank transfer.
+        </div>
+        {isAdmin && draft ? (
           <button
             onClick={() => setConfirm({ type: "clear" })}
-            className="btn-secondary-clean h-10 w-full min-w-0 whitespace-nowrap px-2 text-[10px] sm:h-auto sm:w-auto sm:px-4 sm:text-sm"
+            className="btn-secondary-clean shrink-0 whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm"
           >
             Clear payout order
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       {data.payouts.length === 0 ? (
         <EmptyState
           title="No payouts scheduled"
           body={
             draft
-              ? "Assign payout turns on the Members page, or run a randomized draw, then activate the Kameti in Settings."
+              ? "Manually assign payout turns on the Members page, then activate the Kameti in Settings."
               : "Generate schedules from Settings if members already have payout turns."
           }
         />
@@ -305,28 +285,17 @@ export default function Payouts() {
 
       <ConfirmDialog
         open={Boolean(confirm)}
-        title={
-          confirm?.type === "draw"
-            ? data.randomDrawCompleted
-              ? "Replace saved draw?"
-              : "Run randomized draw?"
-            : confirm?.type === "clear"
-              ? "Clear payout turns?"
-              : "Mark payout completed?"
-        }
+        title={confirm?.type === "clear" ? "Clear payout turns?" : "Mark payout completed?"}
         message={
-          confirm?.type === "draw"
-            ? "Member No. 1 stays at Turn 1; the server randomizes and saves the remaining members. A completed draw is not rerun silently."
-            : confirm?.type === "clear"
-              ? "Other turns will be cleared so you can assign them again while the Kameti is still in draft. Member No. 1 stays at Turn 1."
-              : "This does not move money. It only records that the organizer marked this payout as handed over."
+          confirm?.type === "clear"
+            ? "Payout turns will be cleared so you can assign them again while the Kameti is still in draft. The admin remains assigned to Turn 1."
+            : "This does not move money. It only records that the organizer marked this payout as handed over."
         }
         confirmLabel="Confirm"
         tone="primary"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
-          if (confirm?.type === "draw") runDraw(Boolean(data.randomDrawCompleted));
-          else if (confirm?.type === "clear") clearOrder();
+          if (confirm?.type === "clear") clearOrder();
           else markComplete();
         }}
       />

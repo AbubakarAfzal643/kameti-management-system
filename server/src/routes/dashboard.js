@@ -4,7 +4,7 @@ import { Member } from "../models/Member.js";
 import { Contribution } from "../models/Contribution.js";
 import { Payout } from "../models/Payout.js";
 import { formatPkrFromPaisa } from "../utils/money.js";
-import { todayISO } from "../utils/dates.js";
+import { addMonthsISO, todayISO } from "../utils/dates.js";
 import {
   computeConfigSummary,
   contributionStatus,
@@ -44,6 +44,9 @@ router.get("/", requireAuth, async (_req, res, next) => {
 
     const nextPayout = payouts.find((p) => p.status === "scheduled") || null;
     const nextRecipient = nextPayout ? memberById[String(nextPayout.memberId)] : null;
+    const payoutDateByMemberId = new Map(
+      payouts.map((payout) => [String(payout.memberId), payout.scheduledDate])
+    );
 
     const upcoming = contributions
       .filter((c) => contributionStatus(c) !== "paid")
@@ -57,6 +60,10 @@ router.get("/", requireAuth, async (_req, res, next) => {
       return {
         ...serializeMember(member),
         currentInstallment: row ? serializeContribution(row, member) : null,
+        payoutDate: member.payoutTurn
+          ? payoutDateByMemberId.get(String(member._id)) ||
+            addMonthsISO(kameti.firstPayoutDate, member.payoutTurn - 1)
+          : null,
       };
     });
 

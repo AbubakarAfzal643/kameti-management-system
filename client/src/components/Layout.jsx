@@ -8,7 +8,6 @@ import {
   Settings,
   Menu,
   X,
-  Coins,
   LogOut,
   Shield,
   User,
@@ -91,9 +90,12 @@ export default function Layout() {
       {showBrand && (
         <div className="mb-7 flex items-center justify-between px-1">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-500/25 border border-emerald-400/40 transition-transform duration-200 group-hover:scale-105">
-              <Coins size={20} strokeWidth={2.2} className="text-white stroke-white" />
-            </div>
+            <img
+              src="/kameti-manager-logo.png"
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 object-contain drop-shadow-[0_0_8px_rgba(139,92,246,0.3)] transition-transform duration-200 group-hover:scale-105"
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <p className="text-base font-bold tracking-tight text-white">Kameti</p>
@@ -198,9 +200,12 @@ export default function Layout() {
           <div className="skeuo-sidebar relative flex h-full w-[min(82vw,280px)] flex-col border-r border-white/10 bg-[#0A0D15]/95 backdrop-blur-2xl p-5 shadow-2xl animate-fadeIn">
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30">
-                  <Coins size={18} className="text-white stroke-white" />
-                </div>
+                <img
+                  src="/kameti-manager-logo.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-9 w-9 object-contain drop-shadow-[0_0_8px_rgba(139,92,246,0.3)]"
+                />
                 <span className="font-bold text-white tracking-tight">Kameti</span>
               </div>
               <button
