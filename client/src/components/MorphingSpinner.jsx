@@ -1,3 +1,5 @@
+import { Snowflake } from "lucide-react";
+
 export function MorphingSpinner({ size = "lg", className = "" }) {
   const sizeClasses = {
     sm: "w-8 h-8",
@@ -7,12 +9,15 @@ export function MorphingSpinner({ size = "lg", className = "" }) {
   };
 
   return (
-    <div className={`relative ${sizeClasses[size] || sizeClasses.lg} ${className}`}>
-      {/* Ambient Radial Glow */}
-      <div className="absolute -inset-2.5 bg-emerald-500/35 blur-xl animate-smoothMorph" />
-      <div className="absolute -inset-1 bg-cyan-400/20 blur-md animate-smoothMorph" />
-      {/* Morphing Tile */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#064e3b] via-[#10B981] to-[#34D399] shadow-2xl shadow-emerald-500/40 animate-smoothMorph border border-emerald-300/50 backdrop-blur-md" />
+    <div
+      className={`snowflake-spinner relative ${sizeClasses[size] || sizeClasses.lg} ${className}`}
+      role="status"
+      aria-label="Loading"
+    >
+      <span className="snowflake-spinner__orbit" aria-hidden="true">
+        <span className="snowflake-spinner__orbit-dot" />
+      </span>
+      <Snowflake className="snowflake-spinner__icon" aria-hidden="true" />
     </div>
   );
 }

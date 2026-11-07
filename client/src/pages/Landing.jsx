@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { fetchPublicSummary } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import Snowfall from "../components/Snowfall.jsx";
 
 let cachedSummary = null;
 
@@ -62,6 +63,7 @@ export default function Landing() {
       </header>
 
       <main id="home" className="landing-hero relative overflow-hidden">
+        <Snowfall className="snowfall--landing" />
         <div className="landing-hero-content relative mx-auto flex w-full max-w-6xl items-center justify-between gap-10 px-5 py-8 sm:px-8 lg:px-6">
           <section className="landing-hero-copy min-w-0 max-w-[52rem] flex-1">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#102D32]/70 px-3.5 py-1.5 text-[11px] font-medium text-[#A7C7C1] backdrop-blur-lg sm:mb-6 sm:text-xs">
