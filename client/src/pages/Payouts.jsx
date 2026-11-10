@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { User } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Printer, User } from "lucide-react";
 import {
   clearPayoutOrder,
   completePayout,
@@ -14,6 +14,7 @@ import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
+import PayoutReceipt, { downloadReceiptPng } from "../components/PayoutReceipt.jsx";
 
 export default function Payouts() {
   const { push } = useToast();
@@ -21,6 +22,8 @@ export default function Payouts() {
   const [data, setData] = useState(null);
   const [members, setMembers] = useState([]);
   const [selected, setSelected] = useState(null);
+  const [receiptPayout, setReceiptPayout] = useState(null);
+  const receiptRef = useRef(null);
   const [form, setForm] = useState({ actualPayoutDate: todayISO(), transactionRef: "", notes: "" });
   const [confirm, setConfirm] = useState(null);
   const [error, setError] = useState("");
@@ -58,6 +61,28 @@ export default function Payouts() {
       setSelected(null);
       setConfirm(null);
       await load();
+    } catch (err) {
+      push(err.message, "error");
+    }
+  }
+
+  async function saveReceipt() {
+    try {
+      const payout = receiptPayout;
+      const safeName = (payout?.memberName || "member")
+        .replace(/[^a-z0-9]+/gi, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase() || "member";
+      await downloadReceiptPng(
+        receiptRef.current,
+        `payout-receipt-turn-${payout.turnNumber}-${safeName}.png`
+      );
+      setReceiptPayout(null);
+      push(`The receipt for ${payout.memberName} has been printed.`, "success", {
+        position: "center",
+        duration: 4000,
+        exitDuration: 450,
+      });
     } catch (err) {
       push(err.message, "error");
     }
@@ -143,6 +168,14 @@ export default function Payouts() {
                 </div>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={p.status} />
+                  {p.status === "completed" && (
+                    <button
+                      onClick={() => setReceiptPayout(p)}
+                      className="btn-primary-clean py-1.5 px-3.5 text-xs"
+                    >
+                      View Receipt
+                    </button>
+                  )}
                   {isAdmin && (
                     p.status === "scheduled" ? (
                       <button
@@ -281,6 +314,32 @@ export default function Payouts() {
             </div>
           </form>
         ) : null}
+      </Modal>
+
+      <Modal
+        open={Boolean(receiptPayout)}
+        title="Payout receipt"
+        onClose={() => setReceiptPayout(null)}
+        dialogClassName="overflow-hidden"
+      >
+        {receiptPayout && (
+          <>
+            <div className="flex justify-center overflow-hidden rounded-lg bg-white">
+              <PayoutReceipt
+                ref={receiptRef}
+                payout={receiptPayout}
+                kametiName={data.kametiName}
+                className="max-h-[calc(92vh-15rem)] w-auto max-w-full"
+              />
+            </div>
+            <div className="mt-4 flex justify-end border-t border-white/10 pt-4">
+              <button onClick={saveReceipt} className="btn-primary-clean">
+                <Printer size={15} />
+                <span>Print Receipt</span>
+              </button>
+            </div>
+          </>
+        )}
       </Modal>
 
       <ConfirmDialog

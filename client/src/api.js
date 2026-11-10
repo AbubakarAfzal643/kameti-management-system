@@ -76,13 +76,4 @@ export const fetchPayouts = () => api.get("/payouts").then((r) => r.data);
 export const completePayout = (id, payload) => api.post(`/payouts/${id}/complete`, payload).then((r) => r.data);
 export const correctPayout = (id, payload) => api.put(`/payouts/${id}/correct`, payload).then((r) => r.data);
 
-export const fetchHistory = (params) => api.get("/history", { params }).then((r) => r.data);
-
-export function exportHistoryUrl() {
-  const base = import.meta.env.VITE_API_URL || "/api";
-  const token = localStorage.getItem("kameti_token") || "";
-  const tokenParam = token ? `?token=${encodeURIComponent(token)}` : "";
-  return `${base}/history/export.csv${tokenParam}`;
-}
-
 export default api;

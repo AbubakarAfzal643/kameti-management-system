@@ -3,7 +3,6 @@ import { Pencil, Search, Shield, Trash2, User } from "lucide-react";
 import {
   createMember,
   fetchMembers,
-  fetchPaymentCollection,
   removeMember,
   updateMember,
 } from "../api.js";
@@ -14,20 +13,13 @@ import Modal, { ConfirmDialog } from "../components/Modal.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
-import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
-import { usePaymentMonth } from "../context/PaymentMonthContext.jsx";
-import { getPaidMemberIds, getPaymentMonthLabel } from "../utils/paymentMonths.js";
 
 const emptyForm = { fullName: "", phone: "", payoutTurn: "" };
 
 export default function Members() {
   const { push } = useToast();
   const { isAdmin } = useAuth();
-  const { selectedMonth, setSelectedMonth } = usePaymentMonth();
   const [data, setData] = useState(null);
-  const [paymentRecords, setPaymentRecords] = useState([]);
-  const [paymentRecordsLoading, setPaymentRecordsLoading] = useState(true);
-  const [paymentRecordsError, setPaymentRecordsError] = useState("");
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
@@ -50,26 +42,6 @@ export default function Members() {
         push(err.message, "error");
       });
   }, [push]);
-
-  useEffect(() => {
-    fetchPaymentCollection()
-      .then((response) => {
-        if (!Array.isArray(response.records)) {
-          throw new Error("The shared payment service returned an invalid record list.");
-        }
-        setPaymentRecords(response.records);
-      })
-      .catch((err) => {
-        setPaymentRecordsError(err.message);
-        push(err.message, "error");
-      })
-      .finally(() => setPaymentRecordsLoading(false));
-  }, [push]);
-
-  const paidMemberIds = useMemo(
-    () => getPaidMemberIds(paymentRecords, selectedMonth),
-    [paymentRecords, selectedMonth]
-  );
 
   const members = useMemo(() => {
     const list = data?.members || [];
@@ -179,11 +151,10 @@ export default function Members() {
         <div>
           <p className="text-sm text-muted">
             <span className="font-semibold text-white">{data.members.length}</span> of {data.memberLimit} members
-            {locked ? " · membership is locked after activation" : ""} · payment status for {getPaymentMonthLabel(selectedMonth)}
+            {locked ? " · membership is locked after activation" : ""}
           </p>
         </div>
-        <div className="grid w-full min-w-0 grid-cols-1 gap-2.5 sm:w-auto sm:grid-cols-[auto_minmax(12rem,16rem)_auto] sm:items-center">
-          <PaymentMonthSelect value={selectedMonth} onChange={setSelectedMonth} />
+        <div className="grid w-full min-w-0 grid-cols-1 gap-2.5 sm:w-auto sm:grid-cols-[minmax(12rem,16rem)_auto] sm:items-center">
           <label className="relative block w-full min-w-0 sm:w-64">
             <Search
               size={18}
@@ -256,9 +227,6 @@ export default function Members() {
                       <td className="font-semibold text-white">
                         <span className="inline-flex items-center gap-2">
                           {m.fullName}
-                          {!paymentRecordsLoading && !paymentRecordsError && (
-                            <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
-                          )}
                           {m.memberNumber === 1 ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
                               <Shield size={11} aria-hidden="true" className="text-white stroke-white" />
@@ -313,18 +281,9 @@ export default function Members() {
                 style={{ "--member-card-index": index }}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words font-semibold text-white">{m.fullName}</p>
-                    <div className="mt-1">
-                      {paymentRecordsLoading ? (
-                        <span className="text-xs text-slate-400">Loading month payment…</span>
-                      ) : paymentRecordsError ? (
-                        <span className="text-xs text-rose-300">Month payment unavailable</span>
-                      ) : (
-                        <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
-                      )}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-semibold text-white">{m.fullName}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                       {m.payoutTurn ? (
                         <>
                           <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 font-semibold text-emerald-300">

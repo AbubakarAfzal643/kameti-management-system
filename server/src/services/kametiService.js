@@ -117,6 +117,8 @@ export function serializePayout(doc, member) {
     id: doc._id,
     memberId: doc.memberId,
     memberName: member?.fullName || "",
+    memberPhone: member?.phone || "",
+    memberNumber: member?.memberNumber ?? null,
     turnNumber: doc.turnNumber,
     scheduledDate: doc.scheduledDate,
     expectedAmountPaisa: doc.expectedAmountPaisa,

@@ -47,6 +47,11 @@ router.get("/", requireAuth, async (_req, res, next) => {
     const payoutDateByMemberId = new Map(
       payouts.map((payout) => [String(payout.memberId), payout.scheduledDate])
     );
+    const completedPayoutMemberIds = new Set(
+      payouts
+        .filter((payout) => payout.status === "completed")
+        .map((payout) => String(payout.memberId))
+    );
 
     const upcoming = contributions
       .filter((c) => contributionStatus(c) !== "paid")
@@ -57,9 +62,16 @@ router.get("/", requireAuth, async (_req, res, next) => {
     const paymentStatus = members.map((member) => {
       const mine = thisMonth.filter((c) => String(c.memberId) === String(member._id));
       const row = mine[0];
+      const payoutCompleted = completedPayoutMemberIds.has(String(member._id));
+      const currentInstallmentData = row ? serializeContribution(row, member) : null;
       return {
         ...serializeMember(member),
-        currentInstallment: row ? serializeContribution(row, member) : null,
+        currentInstallment: currentInstallmentData
+          ? {
+              ...currentInstallmentData,
+              status: payoutCompleted ? "completed" : currentInstallmentData.status,
+            }
+          : null,
         payoutDate: member.payoutTurn
           ? payoutDateByMemberId.get(String(member._id)) ||
             addMonthsISO(kameti.firstPayoutDate, member.payoutTurn - 1)

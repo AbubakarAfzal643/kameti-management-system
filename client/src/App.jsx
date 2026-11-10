@@ -8,7 +8,6 @@ import Dashboard from "./pages/Dashboard.jsx";
 import PaymentCollection from "./pages/PaymentCollection.jsx";
 import Members from "./pages/Members.jsx";
 import Payouts from "./pages/Payouts.jsx";
-import History from "./pages/History.jsx";
 import Settings from "./pages/Settings.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import Snowfall from "./components/Snowfall.jsx";
@@ -79,7 +78,6 @@ export default function App() {
               <Route path="members" element={<Members />} />
               <Route path="contributions" element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="payouts" element={<Payouts />} />
-              <Route path="history" element={<History />} />
               <Route path="settings" element={<Settings />} />
             </Route>
           </Route>
@@ -92,7 +90,6 @@ export default function App() {
               <Route path="members" element={<Members />} />
               <Route path="contributions" element={<Navigate to="/member/dashboard" replace />} />
               <Route path="payouts" element={<Payouts />} />
-              <Route path="history" element={<History />} />
               {/* Members trying to hit collection or settings get redirected to member dashboard */}
               <Route path="collection" element={<Navigate to="/member/dashboard" replace />} />
               <Route path="settings" element={<Navigate to="/member/dashboard" replace />} />
@@ -105,7 +102,6 @@ export default function App() {
           <Route path="/members" element={<LegacyRedirect subpath="members" />} />
           <Route path="/contributions" element={<LegacyRedirect subpath="dashboard" />} />
           <Route path="/payouts" element={<LegacyRedirect subpath="payouts" />} />
-          <Route path="/history" element={<LegacyRedirect subpath="history" />} />
           <Route path="/settings" element={<LegacyRedirect subpath="settings" />} />
 
           {/* ── Catch-All ── */}

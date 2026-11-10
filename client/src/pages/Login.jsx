@@ -129,7 +129,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowCode(!showCode)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 transition-colors p-1"
+                  className="login-code-toggle absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-300 transition-colors p-1"
                   aria-label={showCode ? "Hide code" : "Show code"}
                 >
                   {showCode ? <EyeOff size={16} /> : <Eye size={16} />}

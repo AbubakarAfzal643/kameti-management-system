@@ -6,7 +6,6 @@ import kametiRoutes from "./routes/kameti.js";
 import memberRoutes from "./routes/members.js";
 import contributionRoutes from "./routes/contributions.js";
 import payoutRoutes from "./routes/payouts.js";
-import historyRoutes from "./routes/history.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import authRoutes from "./routes/auth.js";
 import publicRoutes from "./routes/public.js";
@@ -51,7 +50,6 @@ app.use("/api/kameti", kametiRoutes);
 app.use("/api/members", memberRoutes);
 app.use("/api/contributions", contributionRoutes);
 app.use("/api/payouts", payoutRoutes);
-app.use("/api/history", historyRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

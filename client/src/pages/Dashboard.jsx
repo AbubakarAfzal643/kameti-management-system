@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, Banknote, CalendarClock, UserCheck, Wallet, ArrowUpRight, Shield, User, Receipt } from "lucide-react";
 import { fetchDashboard, fetchPaymentCollection } from "../api.js";
-import { formatDate, formatMonthYear, formatPkrFromPaisa } from "../utils/format.js";
+import { formatDate, formatPkrFromPaisa } from "../utils/format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import PaymentAccountChart from "../components/PaymentAccountChart.jsx";
 import PaymentMonthSelect from "../components/PaymentMonthSelect.jsx";
@@ -69,6 +69,13 @@ export default function Dashboard() {
   }
 
   const { summary, memberPaymentStatus, kameti } = data;
+  const displayedMemberPaymentStatus = [...memberPaymentStatus].sort((a, b) => {
+    const aTurn = Number(a.payoutTurn);
+    const bTurn = Number(b.payoutTurn);
+    const aSortValue = a.payoutTurn == null || !Number.isFinite(aTurn) ? Number.POSITIVE_INFINITY : aTurn;
+    const bSortValue = b.payoutTurn == null || !Number.isFinite(bTurn) ? Number.POSITIVE_INFINITY : bTurn;
+    return aSortValue - bSortValue;
+  });
   const paidMemberIds = getPaidMemberIds(paymentRecords, selectedMonth);
   const monthPaymentRecords = paymentRecords.filter((record) => record.month === selectedMonth);
   const totalPaidThisMonthPaisa = Math.round(monthPaymentRecords.reduce(
@@ -259,76 +266,36 @@ export default function Dashboard() {
               <div className="table-wrap">
                 <table className="table-clean">
                   <colgroup>
-                    {isAdmin ? (
-                      <>
-                        <col style={{ width: "34%" }} />
-                        <col style={{ width: "13%" }} />
-                        <col style={{ width: "29%" }} />
-                        <col style={{ width: "24%" }} />
-                      </>
-                    ) : (
-                      <>
-                        <col style={{ width: "36%" }} />
-                        <col style={{ width: "24%" }} />
-                        <col style={{ width: "16%" }} />
-                        <col style={{ width: "24%" }} />
-                      </>
-                    )}
+                    <col style={{ width: "34%" }} />
+                    <col style={{ width: "13%" }} />
+                    <col style={{ width: "29%" }} />
+                    <col style={{ width: "24%" }} />
                   </colgroup>
                   <thead>
                     <tr>
                       <th className="text-left">Member</th>
-                      {isAdmin ? (
-                        <>
-                          <th className="text-left">Turn</th>
-                          <th className="text-left">This installment</th>
-                          <th className="text-left">Installment status</th>
-                        </>
-                      ) : (
-                        <>
-                          <th className="text-left">Payment status</th>
-                          <th className="text-left">Turn</th>
-                          <th className="text-left">Payout month</th>
-                        </>
-                      )}
+                      <th className="text-left">Turn</th>
+                      <th className="text-left">This installment</th>
+                      <th className="text-left">Payout status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {memberPaymentStatus.map((m) => (
+                    {displayedMemberPaymentStatus.map((m) => (
                       <tr key={m.id}>
-                        <td className="font-semibold text-white">
-                          {isAdmin ? (
-                            <span className="inline-flex flex-wrap items-center gap-2">
-                              {m.fullName}
-                              {!paymentRecordsLoading && !paymentRecordsError && (
-                                <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
-                              )}
-                            </span>
-                          ) : m.fullName}
+                        <td className="font-semibold text-white">{m.fullName}</td>
+                        <td className="text-muted">{m.payoutTurn || "—"}</td>
+                        <td>
+                          {paymentRecordsLoading ? (
+                            <span className="text-xs text-muted">Loading…</span>
+                          ) : paymentRecordsError ? (
+                            <span className="text-xs text-rose-300">Unavailable</span>
+                          ) : (
+                            <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
+                          )}
                         </td>
-                        {isAdmin ? (
-                          <>
-                            <td className="text-muted">{m.payoutTurn || "—"}</td>
-                            <td className="font-medium text-slate-200">{m.currentInstallment?.amountDueLabel || "—"}</td>
-                            <td>
-                              {m.currentInstallment ? <StatusBadge status={m.currentInstallment.status} /> : "—"}
-                            </td>
-                          </>
-                        ) : (
-                          <>
-                            <td>
-                              {paymentRecordsLoading ? (
-                                <span className="text-xs text-muted">Loading…</span>
-                              ) : paymentRecordsError ? (
-                                <span className="text-xs text-rose-300">Unavailable</span>
-                              ) : (
-                                <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
-                              )}
-                            </td>
-                            <td className="text-muted">{m.payoutTurn || "—"}</td>
-                            <td className="font-medium text-slate-200">{formatMonthYear(m.payoutDate)}</td>
-                          </>
-                        )}
+                        <td>
+                          {m.currentInstallment ? <StatusBadge status={m.currentInstallment.status} /> : "—"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -337,7 +304,7 @@ export default function Dashboard() {
             </div>
 
             <div className="grid gap-2.5 md:hidden">
-              {isAdmin ? memberPaymentStatus.map((m) => (
+              {displayedMemberPaymentStatus.map((m) => (
                 <div key={m.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md shadow-xs">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -356,33 +323,6 @@ export default function Dashboard() {
                       </div>
                     </div>
                     {m.currentInstallment ? <StatusBadge status={m.currentInstallment.status} /> : null}
-                  </div>
-                </div>
-              )) : memberPaymentStatus.map((m) => (
-                <div key={m.id} className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md shadow-xs">
-                  <div className="col-span-2 min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Member</p>
-                    <p className="mt-0.5 break-words font-semibold text-white">{m.fullName}</p>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Payment status</p>
-                    <div className="mt-1">
-                      {paymentRecordsLoading ? (
-                        <span className="text-xs text-muted">Loading…</span>
-                      ) : paymentRecordsError ? (
-                        <span className="text-xs text-rose-300">Unavailable</span>
-                      ) : (
-                        <StatusBadge status={paidMemberIds.has(String(m.id)) ? "paid" : "pending"} />
-                      )}
-                    </div>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Turn</p>
-                    <p className="mt-1 text-sm text-slate-200">{m.payoutTurn || "Unassigned"}</p>
-                  </div>
-                  <div className="col-span-2 min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">Payout month</p>
-                    <p className="mt-0.5 text-sm font-medium text-slate-200">{formatMonthYear(m.payoutDate)}</p>
                   </div>
                 </div>
               ))}

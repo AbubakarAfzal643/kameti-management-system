@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   Users,
   CalendarCheck,
-  History,
   Settings,
   Menu,
   X,
@@ -24,13 +23,11 @@ const TITLES = {
   "/admin/collection": "Payment Collection",
   "/admin/members": "Member Management",
   "/admin/payouts": "Payout Schedule & Draws",
-  "/admin/history": "Audit History & Logs",
   "/admin/settings": "Circle Configuration",
 
   "/member/dashboard": "Member Dashboard",
   "/member/members": "Circle Members",
   "/member/payouts": "Payout Schedule",
-  "/member/history": "Payment History",
 };
 
 export default function Layout() {
@@ -68,14 +65,12 @@ export default function Layout() {
         { to: "/admin/collection", label: "Payment Collection", icon: Receipt },
         { to: "/admin/members", label: "Members", icon: Users },
         { to: "/admin/payouts", label: "Payout Schedule", icon: CalendarCheck },
-        { to: "/admin/history", label: "History", icon: History },
         { to: "/admin/settings", label: "Settings", icon: Settings },
       ]
     : [
         { to: "/member/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { to: "/member/members", label: "Members", icon: Users },
         { to: "/member/payouts", label: "Payout Schedule", icon: CalendarCheck },
-        { to: "/member/history", label: "History", icon: History },
       ];
 
   function handleLogout() {

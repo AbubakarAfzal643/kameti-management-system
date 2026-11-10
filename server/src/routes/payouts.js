@@ -16,6 +16,7 @@ router.get("/", requireAuth, async (_req, res, next) => {
     const map = Object.fromEntries(members.map((m) => [String(m._id), m]));
     res.json({
       payouts: payouts.map((p) => serializePayout(p, map[String(p.memberId)])),
+      kametiName: kameti.name,
       kametiStatus: kameti.status,
       randomDrawCompleted: kameti.randomDrawCompleted,
       payoutOrderMethod: kameti.payoutOrderMethod,

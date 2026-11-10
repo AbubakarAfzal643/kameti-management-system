@@ -1,6 +1,42 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-export default function Modal({ open, title, children, onClose }) {
+let activeModalCount = 0;
+let savedBodyState = null;
+
+function lockPageScroll() {
+  if (activeModalCount === 0) {
+    const scrollY = window.scrollY;
+    savedBodyState = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+      scrollY,
+    };
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+  }
+  activeModalCount += 1;
+
+  return () => {
+    activeModalCount -= 1;
+    if (activeModalCount !== 0 || !savedBodyState) return;
+
+    document.body.style.position = savedBodyState.position;
+    document.body.style.top = savedBodyState.top;
+    document.body.style.width = savedBodyState.width;
+    window.scrollTo(0, savedBodyState.scrollY);
+    savedBodyState = null;
+  };
+}
+
+export default function Modal({ open, title, children, onClose, dialogClassName = "" }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    return lockPageScroll();
+  }, [open]);
+
   if (!open) return null;
 
   return createPortal(
@@ -9,7 +45,7 @@ export default function Modal({ open, title, children, onClose }) {
       <div className="fixed inset-0 -z-10" onClick={onClose} aria-label="Close dialog" />
 
       {/* Modal dialog box with futuristic glass */}
-      <div className="skeuo-modal modal-dialog-clean relative max-h-[92vh] w-full max-w-lg overflow-y-auto p-5 sm:p-7 shadow-2xl">
+      <div className={`skeuo-modal modal-dialog-clean relative max-h-[92vh] w-full max-w-lg p-5 sm:p-7 shadow-2xl ${dialogClassName || "overflow-y-auto"}`}>
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
           <h2 className="text-lg font-bold text-white tracking-tight">{title}</h2>
           <button

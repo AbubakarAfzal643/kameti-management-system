@@ -233,6 +233,79 @@ select option {
     }
   }
 
+  .animate-toastPopIn {
+    animation: toastPopIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-toastPopOut {
+    animation: toastPopOut 450ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  .animate-toastBackdropIn {
+    animation: toastBackdropIn 320ms ease-out both;
+  }
+
+  .animate-toastBackdropOut {
+    animation: toastBackdropOut 450ms ease-in both;
+  }
+
+  @keyframes toastBackdropIn {
+    from {
+      opacity: 0;
+      backdrop-filter: blur(0);
+      background-color: rgba(0, 0, 0, 0);
+    }
+    to {
+      opacity: 1;
+      backdrop-filter: blur(7px);
+      background-color: rgba(0, 0, 0, 0.28);
+    }
+  }
+
+  @keyframes toastBackdropOut {
+    from {
+      opacity: 1;
+      backdrop-filter: blur(7px);
+      background-color: rgba(0, 0, 0, 0.28);
+    }
+    to {
+      opacity: 0;
+      backdrop-filter: blur(0);
+      background-color: rgba(0, 0, 0, 0);
+    }
+  }
+
+  @keyframes toastPopIn {
+    from {
+      opacity: 0;
+      transform: scale(0.72);
+      filter: blur(6px);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.04);
+      filter: blur(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes toastPopOut {
+    from {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.78);
+      filter: blur(5px);
+    }
+  }
+
   .snowfall {
     position: fixed;
     z-index: 0;
@@ -515,12 +588,12 @@ select option {
       inset 0 1px 0 rgba(242, 249, 244, 0.1);
   }
 
-  button:not(.btn-primary-clean):not(.btn-secondary-clean):not(.btn-danger-clean):hover {
+  button:not(.btn-primary-clean):not(.btn-secondary-clean):not(.btn-danger-clean):not(.login-code-toggle):hover {
     filter: brightness(1.08);
     transform: translateY(-1px);
   }
 
-  button:not(.btn-primary-clean):not(.btn-secondary-clean):not(.btn-danger-clean):active {
+  button:not(.btn-primary-clean):not(.btn-secondary-clean):not(.btn-danger-clean):not(.login-code-toggle):active {
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38) !important;
     transform: translateY(1px);
   }

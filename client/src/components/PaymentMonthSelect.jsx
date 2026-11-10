@@ -11,7 +11,7 @@ export default function PaymentMonthSelect({ value, onChange, className = "" }) 
         options={PAYMENT_MONTHS}
         placeholder="Payment month"
         searchable={false}
-        className="payment-month-picker !w-44 max-w-full shrink-0"
+        className="payment-month-picker !w-48 sm:!w-56 max-w-full shrink-0"
       />
     </div>
   );

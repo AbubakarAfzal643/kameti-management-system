@@ -148,8 +148,6 @@ This estimate assumes every required contribution is received in full.
 | `POST` | `/api/contributions/:id/pay` | Record a payment |
 | `GET` | `/api/payouts` | View the payout timeline |
 | `POST` | `/api/payouts/:id/complete` | Mark a payout completed |
-| `GET` | `/api/history` | View the combined ledger |
-| `GET` | `/api/history/export.csv` | Export history as CSV |
 
 ## ◈ Built with
 
