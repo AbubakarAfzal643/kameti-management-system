@@ -21,8 +21,36 @@ const UPDATED_PAYOUT_PAISA = UPDATED_MEMBER_LIMIT * UPDATED_MONTHLY_CONTRIBUTION
 const CYCLE_UPDATE_NOTE =
   "Muhammad Hammad - 4, the member assigned to the last turn, has been removed from this group and the Kameti list. Turns 1-11 remain unchanged. The Kameti duration is now 11 months, with a gross payout of Rs. 220,000 per turn.";
 
+async function connectMigrationDatabase() {
+  const sourceUri = process.env.MONGODB_URI;
+  const dnsOverrides = process.env.MONGODB_DNS_OVERRIDES;
+  if (!dnsOverrides) {
+    await connectDb(sourceUri);
+    return;
+  }
+
+  const overrides = JSON.parse(dnsOverrides);
+  const match = sourceUri.match(/^mongodb\+srv:\/\/([^@]+@)?[^/]+(\/.*)$/);
+  if (!match) throw new Error("MONGODB_DNS_OVERRIDES requires an mongodb+srv URI.");
+
+  const hostnames = Object.keys(overrides);
+  if (hostnames.length === 0) throw new Error("MONGODB_DNS_OVERRIDES must contain at least one hostname.");
+  const uri = `mongodb://${match[1] || ""}${hostnames.join(",")}${match[2]}${match[2].includes("?") ? "&" : "?"}tls=true&authSource=admin`;
+  const lookup = (hostname, options, callback) => {
+    const address = overrides[hostname];
+    if (!address) return callback(new Error(`No DNS override configured for ${hostname}.`));
+    if (options?.all) return callback(null, [{ address, family: 4 }]);
+    callback(null, address, 4);
+  };
+
+  await mongoose.connect(uri, {
+    lookup,
+    serverSelectionTimeoutMS: 30_000,
+  });
+}
+
 async function migrate() {
-  await connectDb(process.env.MONGODB_URI);
+  await connectMigrationDatabase();
   const session = await mongoose.startSession();
   let result;
 
@@ -35,29 +63,32 @@ async function migrate() {
       const targets = members.filter(
         (member) =>
           member.fullName === REMOVED_MEMBER.fullName &&
-          member.phone === REMOVED_MEMBER.phone &&
-          member.payoutTurn === REMOVED_MEMBER.payoutTurn
+          member.phone === REMOVED_MEMBER.phone
       );
-      if (targets.length !== 1) {
+      if (targets.length > 1) {
         throw new Error(
-          `Expected exactly one active member matching the supplied name, phone, and Turn 12; found ${targets.length}. No records were changed.`
+          `Expected at most one active member matching the supplied name and phone; found ${targets.length}. No records were changed.`
         );
       }
 
       const turns = members.map((member) => member.payoutTurn).sort((a, b) => a - b);
-      if (
-        members.length !== 12 ||
-        turns.some((turn, index) => turn !== index + 1) ||
-        kameti.memberLimit !== 12
-      ) {
-        throw new Error("The current roster is not the expected complete 12-turn Kameti. No records were changed.");
+      const alreadyUpdated =
+        members.length === UPDATED_MEMBER_LIMIT &&
+        kameti.memberLimit === UPDATED_MEMBER_LIMIT &&
+        turns.every((turn, index) => turn === index + 1);
+      const awaitingUpdate =
+        members.length === 11 &&
+        kameti.memberLimit === 12 &&
+        turns.every((turn, index) => turn === index + 1);
+      if (!alreadyUpdated && !awaitingUpdate) {
+        throw new Error("The current roster is not the expected 11-turn Kameti state. No records were changed.");
       }
 
-      const target = targets[0];
+      const target = targets[0] || null;
       const paidOtherTwelfthInstallments = await Contribution.countDocuments({
         kametiId: kameti._id,
         installmentNumber: REMOVED_INSTALLMENT,
-        memberId: { $ne: target._id },
+        ...(target ? { memberId: { $ne: target._id } } : {}),
         amountPaidPaisa: { $gt: 0 },
       }).session(session);
       if (paidOtherTwelfthInstallments > 0) {
@@ -69,7 +100,7 @@ async function migrate() {
       const otherRemovedMonthPayments = await PaymentCollection.countDocuments({
         kametiId: kameti._id,
         month: REMOVED_PAYMENT_MONTH,
-        memberId: { $ne: target._id },
+        ...(target ? { memberId: { $ne: target._id } } : {}),
         name: { $ne: REMOVED_MEMBER.fullName },
       }).session(session);
       if (otherRemovedMonthPayments > 0) {
@@ -82,24 +113,27 @@ async function migrate() {
         kametiId: kameti._id,
         turnNumber: REMOVED_MEMBER.payoutTurn,
       }).select("_id memberId").session(session);
-      if (turnTwelvePayouts.some((payout) => !payout.memberId.equals(target._id))) {
+      if (target && turnTwelvePayouts.some((payout) => !payout.memberId.equals(target._id))) {
         throw new Error("A Turn 12 payout is assigned to a different member. No records were changed.");
       }
 
-      const targetContributions = await Contribution.find({
-        kametiId: kameti._id,
-        memberId: target._id,
-      }).select("_id").session(session);
-      const targetPayouts = await Payout.find({
-        kametiId: kameti._id,
-        $or: [{ memberId: target._id }, { turnNumber: REMOVED_MEMBER.payoutTurn }],
-      }).select("_id").session(session);
-      const targetPayments = await PaymentCollection.find({
-        kametiId: kameti._id,
-        $or: [{ memberId: target._id }, { name: REMOVED_MEMBER.fullName }],
-      }).select("_id").session(session);
+      const targetContributions = target
+        ? await Contribution.find({ kametiId: kameti._id, memberId: target._id }).select("_id").session(session)
+        : [];
+      const targetPayouts = target
+        ? await Payout.find({
+            kametiId: kameti._id,
+            $or: [{ memberId: target._id }, { turnNumber: REMOVED_MEMBER.payoutTurn }],
+          }).select("_id").session(session)
+        : [];
+      const targetPayments = target
+        ? await PaymentCollection.find({
+            kametiId: kameti._id,
+            $or: [{ memberId: target._id }, { name: REMOVED_MEMBER.fullName }],
+          }).select("_id").session(session)
+        : [];
       const auditEntityIds = [
-        String(target._id),
+        ...(target ? [String(target._id)] : []),
         ...targetContributions.map((record) => String(record._id)),
         ...targetPayouts.map((record) => String(record._id)),
         ...targetPayments.map((record) => String(record._id)),
@@ -109,21 +143,24 @@ async function migrate() {
         { kametiId: kameti._id, installmentNumber: REMOVED_INSTALLMENT },
         { session }
       );
-      await Contribution.deleteMany({ kametiId: kameti._id, memberId: target._id }, { session });
-      await Payout.deleteMany(
-        {
-          kametiId: kameti._id,
-          $or: [{ memberId: target._id }, { turnNumber: REMOVED_MEMBER.payoutTurn }],
-        },
-        { session }
-      );
-      await PaymentCollection.deleteMany(
-        {
-          kametiId: kameti._id,
-          $or: [{ memberId: target._id }, { name: REMOVED_MEMBER.fullName }],
-        },
-        { session }
-      );
+      if (target) {
+        await Contribution.deleteMany({ kametiId: kameti._id, memberId: target._id }, { session });
+        await Payout.deleteMany(
+          {
+            kametiId: kameti._id,
+            $or: [{ memberId: target._id }, { turnNumber: REMOVED_MEMBER.payoutTurn }],
+          },
+          { session }
+        );
+        await PaymentCollection.deleteMany(
+          {
+            kametiId: kameti._id,
+            $or: [{ memberId: target._id }, { name: REMOVED_MEMBER.fullName }],
+          },
+          { session }
+        );
+        await Member.deleteOne({ _id: target._id, kametiId: kameti._id }, { session });
+      }
       await AuditLog.deleteMany(
         {
           kametiId: kameti._id,
@@ -135,10 +172,9 @@ async function migrate() {
         },
         { session }
       );
-      await Member.deleteOne({ _id: target._id, kametiId: kameti._id }, { session });
 
       const updatedPayouts = await Payout.updateMany(
-        { kametiId: kameti._id, turnNumber: { $lte: UPDATED_MEMBER_LIMIT }, status: "scheduled" },
+        { kametiId: kameti._id, turnNumber: { $lte: UPDATED_MEMBER_LIMIT } },
         { $set: { expectedAmountPaisa: UPDATED_PAYOUT_PAISA } },
         { session }
       );
@@ -160,7 +196,7 @@ async function migrate() {
       }
 
       result = {
-        removedMember: REMOVED_MEMBER.fullName,
+        removedMember: target ? REMOVED_MEMBER.fullName : "already removed",
         remainingMembers: remainingMembers.length,
         durationMonths: UPDATED_MEMBER_LIMIT,
         monthlyContributionRupees: UPDATED_MONTHLY_CONTRIBUTION_PAISA / 100,

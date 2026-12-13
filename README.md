@@ -126,6 +126,8 @@ cd server
 npm run migrate:remove-last-member
 ```
 
+If this machine cannot resolve MongoDB SRV records, set `MONGODB_DNS_OVERRIDES` to a JSON object mapping each shard hostname to its current IP address for that command. The override is only used by the migration and does not replace the Atlas credentials.
+
 Build the frontend for production:
 
 ```bash
