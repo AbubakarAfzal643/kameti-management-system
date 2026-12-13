@@ -49,7 +49,12 @@ router.get("/", requireAuth, async (_req, res, next) => {
         stats: await memberStats(kameti._id, member._id),
       }))
     );
-    res.json({ members: items, memberLimit: kameti.memberLimit, kametiStatus: kameti.status });
+    res.json({
+      members: items,
+      memberLimit: kameti.memberLimit,
+      kametiStatus: kameti.status,
+      cycleUpdateNote: kameti.cycleUpdateNote,
+    });
   } catch (err) {
     next(err);
   }

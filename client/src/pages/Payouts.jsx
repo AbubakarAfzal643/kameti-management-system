@@ -15,6 +15,7 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { MorphingSpinner } from "../components/MorphingSpinner.jsx";
 import PayoutReceipt, { downloadReceiptPng } from "../components/PayoutReceipt.jsx";
+import KametiUpdateNotice from "../components/KametiUpdateNotice.jsx";
 
 export default function Payouts() {
   const { push } = useToast();
@@ -112,6 +113,8 @@ export default function Payouts() {
 
   return (
     <div className="space-y-5">
+      <KametiUpdateNotice message={data.cycleUpdateNote} />
+
       {!isAdmin && (
         <div className="rounded-xl border border-sky-500/30 bg-sky-950/40 p-3.5 text-xs text-sky-200 flex items-center gap-2.5 backdrop-blur-md shadow-xs">
           <User size={15} className="text-white stroke-white shrink-0" />

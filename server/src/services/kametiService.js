@@ -64,6 +64,7 @@ export function serializeKameti(kameti, extras = {}) {
     id: kameti._id,
     name: kameti.name,
     description: kameti.description,
+    cycleUpdateNote: kameti.cycleUpdateNote,
     memberLimit: kameti.memberLimit,
     monthlyContributionPaisa: kameti.monthlyContributionPaisa,
     monthlyContributionRupees: Math.trunc(kameti.monthlyContributionPaisa / 100),
@@ -139,6 +140,7 @@ export function computeConfigSummary(kameti, actualMemberCount) {
   const completionDate = addMonthsISO(kameti.firstPayoutDate, Math.max(members - 1, 0));
   return {
     totalMembers: members,
+    durationMonths: members,
     actualMemberCount,
     monthlyContributionLabel: formatPkrFromPaisa(monthly),
     expectedMonthlyCollectionPaisa: expectedMonthly,

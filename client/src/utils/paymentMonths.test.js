@@ -7,16 +7,17 @@ import {
 } from "./paymentMonths.js";
 import { PAYMENT_AMOUNTS } from "./paymentCollection.js";
 
-test("payment schedule contains the 12 requested consecutive months", () => {
+test("payment schedule contains the 11 requested consecutive months", () => {
   assert.deepEqual(
     PAYMENT_MONTHS.map(({ value }) => value),
     [
       "2026-11", "2026-12", "2027-01", "2027-02",
       "2027-03", "2027-04", "2027-05", "2027-06",
-      "2027-07", "2027-08", "2027-09", "2027-10",
+      "2027-07", "2027-08", "2027-09",
     ]
   );
   assert.equal(getPaymentMonthLabel("2026-11"), "November 2026");
+  assert.equal(getPaymentMonthLabel("2027-10"), "Month not assigned");
   assert.deepEqual(PAYMENT_AMOUNTS, [10000, 15000, 20000]);
 });
 

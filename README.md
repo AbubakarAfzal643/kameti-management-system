@@ -119,6 +119,13 @@ cd server
 npm test
 ```
 
+Apply the requested 11-member Kameti update. This removes Muhammad Hammad - 4 and his linked financial records, removes the unused 12th installment, and updates scheduled payouts. Make sure MongoDB is reachable before running it:
+
+```bash
+cd server
+npm run migrate:remove-last-member
+```
+
 Build the frontend for production:
 
 ```bash

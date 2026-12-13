@@ -37,6 +37,7 @@ import {
   PAYMENT_AMOUNTS,
 } from "../utils/paymentCollection.js";
 import { getPaidMemberIds, getPaymentMonthLabel } from "../utils/paymentMonths.js";
+import KametiUpdateNotice from "../components/KametiUpdateNotice.jsx";
 
 export default function PaymentCollection() {
   const { push } = useToast();
@@ -45,6 +46,7 @@ export default function PaymentCollection() {
   // Circle members state from API
   const [members, setMembers] = useState([]);
   const [records, setRecords] = useState([]);
+  const [cycleUpdateNote, setCycleUpdateNote] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [collectionLoading, setCollectionLoading] = useState(true);
 
@@ -55,6 +57,7 @@ export default function PaymentCollection() {
         if (res?.members && Array.isArray(res.members)) {
           setMembers(res.members);
         }
+        setCycleUpdateNote(res?.cycleUpdateNote || "");
       })
       .catch((err) => {
         setErrorMsg(`Could not load registered members: ${err.message}`);
@@ -240,6 +243,8 @@ export default function PaymentCollection() {
   return (
     <div className="payment-collection-page relative min-h-screen min-w-0 pb-12 sm:pb-16">
       <div className="relative z-10 space-y-6 sm:space-y-8">
+        <KametiUpdateNotice message={cycleUpdateNote} />
+
         {/* ── Top Header with Animated Active Pill ── */}
         <motion.div
           initial={{ opacity: 0, y: -16 }}

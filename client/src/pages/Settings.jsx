@@ -97,6 +97,7 @@ export default function Settings() {
 
   const summary = [
     ["Total members (configured)", kameti.totalMembers],
+    ["Kameti duration", `${kameti.durationMonths} months`],
     ["Members added", kameti.actualMemberCount],
     ["Monthly contribution", kameti.monthlyContributionLabel],
     ["Expected monthly collection", kameti.expectedMonthlyCollectionLabel],
@@ -247,7 +248,8 @@ export default function Settings() {
           </ul>
           <p className="mt-4 text-xs leading-5 text-muted border-t border-white/10 pt-3">{kameti.collectionAssumption}</p>
           <p className="mt-2 text-xs leading-5 text-muted">
-            Example: 12 members contributing Rs. 5,000 produces Rs. 60,000 expected monthly collection.
+            {kameti.totalMembers} members contributing {kameti.monthlyContributionLabel} produce{" "}
+            {kameti.expectedMonthlyCollectionLabel} expected monthly collection.
           </p>
         </section>
         <section className="rounded-2xl border border-amber-500/30 bg-amber-950/30 p-5 text-xs sm:text-sm text-amber-200 backdrop-blur-md shadow-xs flex items-start gap-2.5">

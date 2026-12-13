@@ -18,6 +18,7 @@ router.get("/", requireAuth, async (_req, res, next) => {
       payouts: payouts.map((p) => serializePayout(p, map[String(p.memberId)])),
       kametiName: kameti.name,
       kametiStatus: kameti.status,
+      cycleUpdateNote: kameti.cycleUpdateNote,
       randomDrawCompleted: kameti.randomDrawCompleted,
       payoutOrderMethod: kameti.payoutOrderMethod,
     });

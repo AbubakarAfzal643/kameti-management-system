@@ -10,7 +10,7 @@ const router = Router();
 const paymentAccounts = new Set(["NayaPay", "SadaPay", "Easypaisa", "JazzCash"]);
 const paymentMonths = new Set([
   "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04",
-  "2027-05", "2027-06", "2027-07", "2027-08", "2027-09", "2027-10",
+  "2027-05", "2027-06", "2027-07", "2027-08", "2027-09",
 ]);
 const paymentAmounts = new Set([10000, 15000, 20000]);
 
@@ -91,7 +91,10 @@ router.get("/", requireAuth, async (_req, res, next) => {
   try {
     const kameti = await getOrCreateKameti();
     const records = await PaymentCollection.find({ kametiId: kameti._id }).sort({ timestamp: -1, _id: -1 });
-    res.json({ records: records.map(serializeRecord) });
+    res.json({
+      records: records.map(serializeRecord),
+      cycleUpdateNote: kameti.cycleUpdateNote,
+    });
   } catch (err) {
     next(err);
   }

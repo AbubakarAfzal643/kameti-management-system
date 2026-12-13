@@ -10,7 +10,6 @@ export const PAYMENT_MONTHS = [
   { value: "2027-07", label: "July 2027" },
   { value: "2027-08", label: "August 2027" },
   { value: "2027-09", label: "September 2027" },
-  { value: "2027-10", label: "October 2027" },
 ];
 
 export const DEFAULT_PAYMENT_MONTH = PAYMENT_MONTHS[0].value;

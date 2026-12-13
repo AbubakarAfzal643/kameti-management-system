@@ -4,6 +4,7 @@ const kametiSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     description: { type: String, trim: true, maxlength: 500, default: "" },
+    cycleUpdateNote: { type: String, trim: true, default: "" },
     memberLimit: { type: Number, required: true, min: 2, max: 15, default: 12 },
     monthlyContributionPaisa: { type: Number, required: true, min: 10000 },
     startDate: { type: String, required: true },
